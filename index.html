@@ -4,146 +4,138 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#245b36">
+<meta name="theme-color" content="#164c3b">
 <title>É Nóis na Fita</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f4f5ef;color:#222;font-family:Arial,sans-serif;padding-bottom:110px}
-header{background:#245b36;color:white;text-align:center;padding:24px}
-header h1{margin:8px 0;font-size:28px}
+body{margin:0;background:#f5f5ef;color:#26352e;font-family:Arial,sans-serif}
+header{background:linear-gradient(145deg,#103d30,#24634b);color:white;text-align:center;padding:24px 16px 28px;border-bottom:5px solid #e9bd68}
+.logo{width:110px;height:85px;margin:auto}
+.brand{font-size:12px;letter-spacing:5px;color:#f7c76c;font-weight:bold}
+header h1{margin:7px 0;font-size:32px;letter-spacing:1px}
+.tagline{font-size:14px;color:#e3ede5}
 main{max-width:850px;margin:auto;padding:16px}
-.card{background:white;border-radius:14px;padding:18px;margin-bottom:14px;box-shadow:0 2px 8px #0001}
-button,input,select{font:inherit;border-radius:8px;padding:12px}
-input,select{width:100%;border:1px solid #aaa;margin:6px 0}
-button{border:0;background:#245b36;color:white;cursor:pointer;margin:4px 0;touch-action:manipulation}
-button:active{transform:scale(.95);opacity:.8}
+.card{background:white;border:1px solid #e2e5df;border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 2px 8px #0001}
+button,input,select{font:inherit;border-radius:10px;padding:12px}
+input,select{width:100%;border:1px solid #c8cec8;margin:6px 0;background:white;color:#26352e}
+button{border:0;background:#164c3b;color:white;cursor:pointer;margin:4px 0;min-height:44px}
 button:disabled{opacity:.45;cursor:not-allowed}
 .full{width:100%}
 .secondary{background:#344563}
 .danger{background:#a62b25}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.product{padding:16px 0;border-bottom:1px solid #ddd}
-.product strong{display:block;margin-bottom:5px}
-.productInfo{flex:1;min-width:0}
-.price{font-weight:bold;color:#245b36}
-nav{display:flex;gap:8px;overflow:auto;padding:8px 0}
-nav button{white-space:nowrap;background:#344563}
-small{color:#555}
+.product{padding:16px 0;border-bottom:1px solid #e2e5df}
+.product:last-child{border-bottom:0}
+.product strong{display:block;margin-bottom:6px}
+.product p{font-size:13px;line-height:1.5;color:#666;margin:6px 0}
+.price{font-weight:bold;color:#164c3b;font-size:16px}
+small{color:#666}
 h2{font-size:20px;margin-top:0}
-#message{white-space:pre-wrap;overflow-wrap:anywhere}
+h3{font-size:17px}
+#message{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
 [hidden]{display:none!important}
-footer{text-align:center;padding:20px;color:#555;font-size:12px}
+footer{text-align:center;padding:20px;color:#666;font-size:12px}
+body.hasCart footer{padding-bottom:110px}
 
-.quantity{
-display:flex;
-align-items:center;
-justify-content:center;
-gap:10px;
-}
-.quantity button{
-width:44px;
-height:44px;
-font-size:23px;
-padding:0;
-}
-.quantity span{
-min-width:24px;
-text-align:center;
-font-size:22px;
-font-weight:bold;
-}
-.selected{
-background:#edf5e9;
-border-radius:10px;
-padding:12px;
-}
-.addedLabel{
-font-size:12px;
-font-weight:bold;
-text-align:center;
-margin-top:5px;
-color:#245b36;
-}
-#cartBar{
-position:fixed;
-bottom:0;
-left:0;
-right:0;
-z-index:100;
-background:#245b36;
-color:white;
-padding:12px 16px;
-padding-bottom:calc(12px + env(safe-area-inset-bottom));
-box-shadow:0 -4px 18px #0003;
-}
-#cartBar .row{
-max-width:850px;
-margin:auto;
-}
-#cartBar button{
-background:white;
-color:#245b36;
-font-weight:bold;
-}
-#barTotal{
-font-size:22px;
-font-weight:bold;
-margin-top:4px;
-}
-#toast{
-position:fixed;
-top:15px;
-left:50%;
-transform:translateX(-50%);
-width:max-content;
-max-width:90%;
-background:#183d25;
-color:white;
-padding:15px 20px;
-border-radius:12px;
-z-index:500;
-box-shadow:0 4px 18px #0004;
-font-weight:bold;
-text-align:center;
-}
-dialog{
-border:0;
-border-radius:18px;
-padding:22px;
-width:calc(100% - 28px);
-max-width:480px;
-max-height:85vh;
-overflow:auto;
-color:#222;
-background:white;
-box-shadow:0 10px 50px #0004;
-}
-dialog::backdrop{
-background:#0009;
-}
-.dialogTitle{
-font-size:23px;
-font-weight:bold;
-margin-bottom:15px;
-}
-#cartTotal{
-font-size:23px;
-text-align:right;
-}
-#closeWarning{
-background:#fff1d6;
-padding:12px;
-border-radius:8px;
+.sessionHeading{display:flex;align-items:center;gap:14px}
+.sessionIcon{font-size:32px;background:#f4f0e2;border-radius:14px;padding:12px}
+.sessionHeading h2{margin:0 0 6px}
+#sessionStatus{margin:0;font-size:14px}
+.summaryGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.summaryBox{background:#f4f6f2;border:1px solid #dce2da;border-radius:12px;padding:14px}
+.summaryBox small{display:block;margin-bottom:8px}
+.summaryBox strong{font-size:23px;color:#164c3b}
+.summaryButton{background:#344563;margin:0;font-weight:bold;line-height:1.5}
+
+/* CARDAPIO EXPANSIVEL */
+
+.menuHeading{margin:25px 0 14px}
+.menuHeading h2{font-size:25px;margin:0 0 6px}
+.menuHeading p{font-size:14px;color:#666;margin:0 0 12px}
+.searchBox{display:flex;align-items:center;gap:10px;background:white;border:1px solid #d4dad2;border-radius:12px;padding:0 14px}
+.searchBox input{border:0;outline:0;margin:0;min-height:50px;padding-left:0}
+.category{background:white;border:1px solid #dce2da;border-radius:14px;margin-bottom:12px;overflow:hidden;box-shadow:0 2px 6px #0001}
+.category summary{display:flex;align-items:center;gap:14px;padding:16px;min-height:82px;cursor:pointer;list-style:none;user-select:none}
+.category summary::-webkit-details-marker{display:none}
+.categoryIcon{font-size:27px;background:#f4f3e9;width:48px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:12px;flex-shrink:0}
+.categoryInfo{flex:1;min-width:0}
+.categoryName{display:block;font-size:17px;font-weight:bold}
+.categoryCount{display:block;font-size:12px;color:#666;margin-top:5px}
+.chevron{font-size:24px;color:#164c3b;font-weight:bold;transition:transform .15s}
+.category[open] .chevron{transform:rotate(180deg)}
+.category[open] summary{background:#f0f5ef}
+.categoryBody{padding:0 16px;border-top:1px solid #dce2da}
+.productInfo{flex:1;min-width:0}
+.quantityControls{display:flex;align-items:center;justify-content:center;gap:8px;flex-shrink:0}
+.quantityControls button{width:42px;height:44px;padding:0;font-size:23px;font-weight:bold}
+.quantityNumber{min-width:22px;text-align:center;font-size:17px;font-weight:bold}
+.quantityLabel{font-size:11px;color:#164c3b;text-align:center;margin-top:3px}
+
+/* CARRINHO FIXO */
+
+#cartBar{position:fixed;bottom:0;left:0;right:0;z-index:20;background:#164c3b;color:white;padding:12px 16px;padding-bottom:calc(12px + env(safe-area-inset-bottom));box-shadow:0 -3px 18px #0003}
+.cartBarContent{max-width:820px;margin:auto;display:flex;align-items:center;gap:12px}
+.cartBarIcon{font-size:28px}
+.cartBarInfo{flex:1}
+.cartBarInfo strong{display:block;font-size:16px}
+.cartBarInfo small{display:block;color:#e3ede5;margin-top:4px}
+#cartBarTotal{font-size:18px;font-weight:bold}
+#openCart{background:#f7c76c;color:#103d30;font-weight:bold;padding:12px}
+
+/* JANELAS */
+
+dialog{border:0;border-radius:18px;padding:22px;width:calc(100% - 28px);max-width:540px;max-height:85vh;overflow:auto;color:#26352e;background:white;box-shadow:0 10px 40px #0004}
+dialog::backdrop{background:#0009}
+#cartTotal{background:#eef4ed;border-radius:10px;padding:15px;font-size:21px}
+#cartError,#closeError{color:#a62b25;font-size:14px;font-weight:bold;overflow-wrap:anywhere}
+#toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#26352e;color:white;padding:12px 20px;border-radius:12px;z-index:30;font-size:14px;text-align:center;max-width:90%}
+.orderStatus{font-size:13px;font-weight:bold;display:inline-block;padding:7px 10px;background:#edf1ed;border-radius:7px;margin:4px 0}
+.orderStatus.recusado,.orderStatus.cancelado{background:#f8e7e5;color:#a62b25}
+.orderStatus.pendente{background:#fff0cb;color:#684800}
+.orderStatus.preparando,.orderStatus.parcial{background:#e7edf7;color:#344563}
+.orderStatus.entregue{background:#e7f2e7;color:#164c3b}
+#consumption{font-size:22px;color:#164c3b}
+.accountCard{margin-top:24px;font-size:13px;overflow-wrap:anywhere}
+
+@media(max-width:480px){
+main{padding:12px}
+header h1{font-size:29px}
+.categoryName{font-size:16px}
+.category summary{gap:10px;padding:14px}
+.categoryIcon{width:43px;height:43px}
+.categoryBody{padding:0 12px}
+.quantityControls{gap:5px}
+.quantityControls button{width:36px}
+.summaryBox strong{font-size:20px}
+#cartBarTotal{font-size:16px}
 }
 </style>
 </head>
+
 <body>
 
 <header>
-<div>CARRINHO</div>
+<div class="logo">
+<svg viewBox="0 0 120 95" width="110" height="85">
+<circle cx="60" cy="37" r="30" fill="#f7c76c"/>
+<path d="M60 64 L60 23" stroke="#164c3b" stroke-width="5" stroke-linecap="round"/>
+<path d="M60 24 Q38 5 21 32 Q43 19 60 24
+M60 24 Q81 5 99 32 Q79 19 60 24
+M60 24 Q42 1 35 9
+M60 24 Q78 0 85 9"
+stroke="#164c3b" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M15 58 Q38 47 60 58 T105 58
+M9 71 Q35 60 60 71 T111 71
+M23 84 Q41 74 60 84 T97 84"
+stroke="#ffffff" stroke-width="4" fill="none" stroke-linecap="round"/>
+</svg>
+</div>
+
+<div class="brand">CARRINHO</div>
 <h1>É NÓIS NA FITA</h1>
-<div>Seu pedido, direto da praia!</div>
+<div class="tagline">Sol, praia e bons momentos.</div>
 </header>
 
 <main>
@@ -156,13 +148,6 @@ border-radius:8px;
 <input id="password" type="password" placeholder="Senha" required>
 <button class="full" type="submit">Entrar</button>
 </form>
-</div>
-
-<div class="card" id="account" hidden>
-<div class="row">
-<strong id="username"></strong>
-<button class="secondary" id="logout">Sair</button>
-</div>
 </div>
 
 <div class="card" id="notice">
@@ -178,27 +163,57 @@ border-radius:8px;
 </div>
 
 <div class="card" id="session" hidden>
+
+<div class="sessionHeading">
+<div class="sessionIcon">⛱️</div>
+<div>
 <h2 id="sessionTitle">Minha barraca</h2>
 <p id="sessionStatus"></p>
-<button class="secondary full" id="refresh">Atualizar situação</button>
-<button class="secondary full" id="viewOrders" hidden>Ver meus pedidos e consumo</button>
+</div>
+</div>
+
+<div class="summaryGrid" id="sessionSummary" hidden>
+
+<div class="summaryBox">
+<small>Seu consumo</small>
+<strong id="topConsumption">R$ 0,00</strong>
+</div>
+
+<button class="summaryButton" id="viewOrders">
+📋<br>Meus pedidos
+</button>
+
+</div>
+
+<button class="secondary full" id="refresh">
+Atualizar situação
+</button>
+
 </div>
 
 <div id="menuArea" hidden>
-<div class="card">
-<h2>Cardápio</h2>
+
+<div class="menuHeading">
+<h2>Nosso cardápio</h2>
+<p>Escolha uma categoria para ver os produtos.</p>
+
+<div class="searchBox">
+<span>🔍</span>
 <input id="search" placeholder="Buscar produto...">
-<nav id="categories"></nav>
 </div>
+
+</div>
+
 <div id="menu"></div>
+
 </div>
 
 <div class="card" id="orders" hidden>
-<h2>Meus pedidos</h2>
+<h2>📋 Meus pedidos</h2>
 <div id="orderItems"></div>
 <h3 id="consumption"></h3>
 <p id="pending"></p>
-<button class="full danger" id="close">Solicitar fechamento</button>
+<button class="full" id="close">Solicitar fechamento</button>
 </div>
 
 </div>
@@ -206,51 +221,76 @@ border-radius:8px;
 <div class="card" id="staff" hidden>
 <h2>Área dos funcionários</h2>
 <p id="role"></p>
-<p>Utilize o painel operacional correspondente.</p>
+<p>Utilize o painel correspondente à sua função.</p>
+</div>
+
+<div class="card accountCard" id="account" hidden>
+<div class="row">
+<div>
+<strong id="username"></strong>
+<div><small>✓ Sessão conectada</small></div>
+</div>
+<button class="secondary" id="logout">Sair</button>
+</div>
 </div>
 
 </main>
 
-<footer>É Nóis na Fita — Versão 1.3 — Ambiente de testes</footer>
-
-<div id="toast" role="status" aria-live="polite" hidden></div>
+<!-- CARRINHO FIXO -->
 
 <div id="cartBar" hidden>
-<div class="row">
-<div>
-<strong id="barCount">Carrinho vazio</strong>
-<div id="barTotal">R$ 0,00</div>
+<div class="cartBarContent">
+<div class="cartBarIcon">🛒</div>
+
+<div class="cartBarInfo">
+<strong>Meu carrinho</strong>
+<small id="cartBarCount">0 itens</small>
 </div>
-<button id="openCart">Ver carrinho →</button>
+
+<div id="cartBarTotal">R$ 0,00</div>
+<button id="openCart">Ver</button>
 </div>
 </div>
+
+<!-- JANELA DO CARRINHO -->
 
 <dialog id="cartDialog">
-<div class="dialogTitle">Meu carrinho</div>
+<h2>🛒 Meu carrinho</h2>
 <div id="cartItems"></div>
 <h3 id="cartTotal"></h3>
+<p id="cartError" role="alert"></p>
 <button class="full" id="send">Enviar pedido</button>
-<button class="full secondary" id="continueShopping">Continuar escolhendo</button>
+<button class="secondary full" id="backMenu">Continuar escolhendo</button>
 </dialog>
+
+<!-- CONFIRMACAO DE FECHAMENTO -->
 
 <dialog id="closeDialog">
-<div class="dialogTitle">Realmente deseja fechar sua conta?</div>
-<p>Após a confirmação, você não poderá realizar novos pedidos.</p>
-<p>O caixa será avisado para realizar a cobrança na sua barraca.</p>
-<p id="closeWarning" hidden>
-Atenção: existem produtos no carrinho que ainda não foram enviados. Eles serão descartados se você confirmar o fechamento.
+<h2>Realmente deseja fechar sua conta?</h2>
+<p>O atendente será informado e você deverá aguardar o pagamento.</p>
+<p id="unsentWarning" hidden>
+Os produtos ainda não enviados do carrinho serão descartados.
 </p>
-<button class="full danger" id="confirmClose">Sim, fechar minha conta</button>
-<button class="full secondary" id="cancelClose">Não, continuar consumindo</button>
+<p id="closeError" role="alert"></p>
+<button class="full" id="confirmClose">Sim, fechar minha conta</button>
+<button class="secondary full" id="cancelClose">Não, continuar consumindo</button>
 </dialog>
 
+<div id="toast" role="status" hidden></div>
+
+<footer>
+É Nóis na Fita — Cliente versão 1.4 — Ambiente de testes
+</footer>
+
 <script>
+
 const banco=window.supabase.createClient(
 'https://mdlmfzvwvehromafqzyx.supabase.co',
 'sb_publishable_4uGbTfkKSSsh9tDVudTlgA_YMVdWBiz'
 );
 
 const $=id=>document.getElementById(id);
+
 const moeda=v=>Number(v).toLocaleString('pt-BR',{
 style:'currency',currency:'BRL'
 });
@@ -259,20 +299,33 @@ const show=(id,v)=>$(id).hidden=!v;
 
 let user=null,cliente=null,est=null,comanda=null;
 let categorias=[],produtos=[],barracas=[];
-let categoria='',carrinho=new Map();
+let carrinho=new Map();
+let abertas=new Set();
+
 let busy=false,refreshing=false,epoch=0;
-let toastTimer;
-let menuControls=new Map();
+let toastTimer=null;
+
+const categoryIcons={
+'cervejas':'🍺',
+'bebidas sem alcool':'🥤',
+'caipirinhas e batidas':'🍹',
+'sucos':'🍊',
+'doses':'🥃',
+'lanches e salgados':'🍔',
+'pasteis':'🥟',
+'porcoes e combos':'🍤'
+};
+
+function normalizar(t){
+return String(t||'')
+.normalize('NFD')
+.replace(/[\u0300-\u036f]/g,'')
+.toLowerCase()
+.trim();
+}
 
 function message(t){
 $('message').textContent=t;
-}
-
-function toast(t){
-clearTimeout(toastTimer);
-$('toast').textContent=t;
-show('toast',true);
-toastTimer=setTimeout(()=>show('toast',false),2200);
 }
 
 function check(r){
@@ -294,236 +347,304 @@ el.onclick=fn;
 return el;
 }
 
-function closeDialogs(){
-for(const id of ['cartDialog','closeDialog']){
-if($(id).open)$(id).close();
-}
+function toast(t){
+$('toast').textContent=t;
+show('toast',true);
+clearTimeout(toastTimer);
+toastTimer=setTimeout(()=>{
+show('toast',false);
+},2000);
 }
 
 async function action(fn){
 if(busy)return;
 busy=true;
-renderCart();
+
 try{
+while(refreshing){
+await new Promise(resolve=>setTimeout(resolve,50));
+}
 await fn();
 }catch(e){
 message('Atenção: '+e.message);
-toast('Atenção: '+e.message);
+show('notice',true);
+toast(e.message);
 }finally{
 busy=false;
-renderCart();
+$('send').disabled=!carrinho.size;
 }
 }
 
-function changeQuantity(id,delta){
+/* CARREGAR CARDAPIO */
+
+async function catalogo(){
+
+est=check(await banco.from('estabelecimentos')
+.select('id,nome')
+.eq('slug','enois-na-fita')
+.single());
+
+categorias=check(await banco.from('categorias')
+.select('*')
+.eq('estabelecimento_id',est.id)
+.order('ordem'));
+
+produtos=categorias.length?
+check(await banco.from('produtos')
+.select('*')
+.in('categoria_id',categorias.map(c=>c.id))
+.eq('disponivel',true)
+.order('nome')):[];
+
+renderMenu();
+}
+
+/* ALTERAR QUANTIDADE */
+
+function alterarQuantidade(id,delta){
+
 if(busy||comanda?.status!=='aberta')return;
 
 const atual=carrinho.get(id)||0;
-const nova=Math.max(0,atual+delta);
+const nova=atual+delta;
 
-if(nova===0)carrinho.delete(id);
-else carrinho.set(id,nova);
-
-const produto=produtos.find(p=>p.id===id);
+if(nova<=0){
+carrinho.delete(id);
+}else{
+carrinho.set(id,nova);
+}
 
 renderCart();
+atualizarQuantidades();
 
-if(delta>0){
-toast('✓ '+produto.nome+' adicionado');
-}else{
-toast(nova===0?'Produto removido':'Quantidade atualizada');
+if(delta>0&&!$('cartDialog').open){
+toast('✓ Produto adicionado ao carrinho');
 }
 }
 
-async function catalogo(){
-est=check(await banco.from('estabelecimentos')
-.select('id,nome').eq('slug','enois-na-fita').single());
+/* CONTROLES DE QUANTIDADE */
 
-categorias=check(await banco.from('categorias')
-.select('*').eq('estabelecimento_id',est.id).order('ordem'));
+function criarControles(p){
 
-produtos=check(await banco.from('produtos')
-.select('*').in('categoria_id',categorias.map(c=>c.id))
-.eq('disponivel',true).order('nome'));
+const area=node('div');
+const controles=node('div',undefined,'quantityControls');
+const q=carrinho.get(p.id)||0;
 
-$('categories').replaceChildren();
+const menos=button('−',()=>{
+alterarQuantidade(p.id,-1);
+},'secondary');
 
-$('categories').append(button('Todos',()=>{
-categoria='';
-renderMenu();
-}));
+menos.disabled=q===0;
+menos.dataset.minus=p.id;
+menos.setAttribute('aria-label','Remover '+p.nome);
 
-for(const c of categorias){
-$('categories').append(button(c.nome,()=>{
-categoria=c.id;
-renderMenu();
-}));
+const quantidade=node('span',String(q),'quantityNumber');
+quantidade.dataset.quantity=p.id;
+
+const mais=button('+',()=>{
+alterarQuantidade(p.id,1);
+});
+
+mais.setAttribute('aria-label','Adicionar '+p.nome);
+
+controles.append(menos,quantidade,mais);
+
+const label=node(
+'div',
+q>0?'No carrinho':'',
+'quantityLabel'
+);
+
+label.dataset.quantityLabel=p.id;
+area.append(controles,label);
+
+return area;
 }
 
-renderMenu();
+function atualizarQuantidades(){
+
+document.querySelectorAll('[data-quantity]').forEach(el=>{
+el.textContent=carrinho.get(el.dataset.quantity)||0;
+});
+
+document.querySelectorAll('[data-minus]').forEach(el=>{
+el.disabled=!(carrinho.get(el.dataset.minus)>0);
+});
+
+document.querySelectorAll('[data-quantity-label]').forEach(el=>{
+el.textContent=carrinho.get(el.dataset.quantityLabel)>0?
+'No carrinho':'';
+});
 }
 
-function updateMenuControls(){
-for(const [id,controle] of menuControls){
-const q=carrinho.get(id)||0;
-const permitido=!busy&&comanda?.status==='aberta';
-
-controle.linha.classList.toggle('selected',q>0);
-controle.add.hidden=q>0;
-controle.add.disabled=!permitido;
-controle.quantity.hidden=q===0;
-controle.count.textContent=q;
-controle.minus.disabled=!permitido;
-controle.plus.disabled=!permitido;
-controle.label.hidden=q===0;
-controle.label.textContent='✓ '+q+' no carrinho';
-}
-}
+/* CATEGORIAS EXPANSIVEIS */
 
 function renderMenu(){
+
 const painel=$('menu');
 painel.replaceChildren();
-menuControls.clear();
 
-const busca=$('search').value.toLowerCase();
+const busca=normalizar($('search').value);
+let encontrados=0;
 
 for(const c of categorias){
-if(categoria&&categoria!==c.id)continue;
 
 const lista=produtos.filter(p=>
 p.categoria_id===c.id&&
-p.nome.toLowerCase().includes(busca));
+(
+normalizar(p.nome).includes(busca)||
+normalizar(p.descricao).includes(busca)||
+normalizar(c.nome).includes(busca)
+)
+);
 
 if(!lista.length)continue;
 
-const card=node('section',undefined,'card');
-card.append(node('h2',c.nome));
+encontrados+=lista.length;
+
+const card=node('details',undefined,'category');
+card.open=!!busca||abertas.has(c.id);
+
+const resumo=node('summary');
+
+const icone=node(
+'span',
+categoryIcons[normalizar(c.nome)]||'🍽️',
+'categoryIcon'
+);
+
+const info=node('span',undefined,'categoryInfo');
+
+info.append(
+node('span',c.nome,'categoryName'),
+node(
+'span',
+lista.length+(lista.length===1?' produto':' produtos'),
+'categoryCount'
+)
+);
+
+resumo.append(
+icone,
+info,
+node('span','⌄','chevron')
+);
+
+card.append(resumo);
+
+card.addEventListener('toggle',()=>{
+
+if(!card.isConnected||normalizar($('search').value))return;
+
+if(card.open){
+abertas.add(c.id);
+}else{
+abertas.delete(c.id);
+}
+
+});
+
+const corpo=node('div',undefined,'categoryBody');
 
 for(const p of lista){
+
 const linha=node('div',undefined,'row product');
-const info=node('div',undefined,'productInfo');
+const detalhes=node('div',undefined,'productInfo');
 
-info.append(node('strong',p.nome));
-info.append(node('span',moeda(p.preco),'price'));
+detalhes.append(
+node('strong',p.nome),
+node('span',moeda(p.preco),'price')
+);
 
-if(p.descricao)info.append(node('p',p.descricao));
-
-const controls=node('div');
-
-const add=button('+ Adicionar',()=>{
-changeQuantity(p.id,1);
-});
-
-const quantity=node('div',undefined,'quantity');
-
-const minus=button('−',()=>{
-changeQuantity(p.id,-1);
-},'secondary');
-
-const count=node('span','0');
-
-const plus=button('+',()=>{
-changeQuantity(p.id,1);
-});
-
-minus.setAttribute('aria-label','Remover uma unidade de '+p.nome);
-plus.setAttribute('aria-label','Adicionar uma unidade de '+p.nome);
-
-quantity.append(minus,count,plus);
-
-const label=node('div','', 'addedLabel');
-
-controls.append(add,quantity,label);
-linha.append(info,controls);
-card.append(linha);
-
-menuControls.set(p.id,{
-linha,add,quantity,count,minus,plus,label
-});
+if(p.descricao){
+detalhes.append(node('p',p.descricao));
 }
 
+linha.append(detalhes,criarControles(p));
+corpo.append(linha);
+
+}
+
+card.append(corpo);
 painel.append(card);
+
 }
 
-updateMenuControls();
+if(!encontrados){
+const vazio=node('div',undefined,'card');
+vazio.append(node('p','Nenhum produto encontrado.'));
+painel.append(vazio);
 }
+
+}
+
+/* CARRINHO */
 
 function renderCart(){
+
 $('cartItems').replaceChildren();
 
 let total=0;
-let quantidade=0;
+let quantidadeTotal=0;
 
 for(const [id,q] of carrinho){
+
 const p=produtos.find(x=>x.id===id);
+
 if(!p)continue;
 
 total+=q*Number(p.preco);
-quantidade+=q;
+quantidadeTotal+=q;
 
 const linha=node('div',undefined,'row product');
 const info=node('div',undefined,'productInfo');
 
 info.append(
 node('strong',p.nome),
-node('span',moeda(q*Number(p.preco)),'price')
+node('small',moeda(p.preco)+' / un.'),
+node('p','Subtotal: '+moeda(q*Number(p.preco)))
 );
 
-const controles=node('div',undefined,'quantity');
-
-const menos=button('−',()=>{
-changeQuantity(id,-1);
-},'secondary');
-
-const mais=button('+',()=>{
-changeQuantity(id,1);
-});
-
-menos.disabled=busy;
-mais.disabled=busy;
-
-controles.append(menos,node('span',String(q)),mais);
-linha.append(info,controles);
+linha.append(info,criarControles(p));
 $('cartItems').append(linha);
+
 }
 
-if(quantidade===0){
+if(!quantidadeTotal){
 $('cartItems').append(node('p','Seu carrinho está vazio.'));
 }
 
 $('cartTotal').textContent='Total: '+moeda(total);
+$('cartBarTotal').textContent=moeda(total);
 
-$('barCount').textContent=quantidade===0
-?'Carrinho vazio'
-:quantidade+(quantidade===1?' item no carrinho':' itens no carrinho');
+$('cartBarCount').textContent=
+quantidadeTotal+(quantidadeTotal===1?' item':' itens');
 
-$('barTotal').textContent=moeda(total);
+const visivel=comanda?.status==='aberta';
 
-const aberta=comanda?.status==='aberta';
+show('cartBar',visivel);
 
-show('cartBar',!!cliente&&aberta);
+document.body.classList.toggle('hasCart',visivel);
 
-$('openCart').disabled=busy||quantidade===0;
-$('send').disabled=busy||!aberta||quantidade===0;
-$('send').textContent=busy?'Aguarde...':'Enviar pedido — '+moeda(total);
+$('send').disabled=!quantidadeTotal||busy;
 
-$('close').disabled=busy||!aberta;
-$('confirmClose').disabled=busy||!aberta;
-$('cancelClose').disabled=busy;
-$('continueShopping').disabled=busy;
-
-if(!aberta)closeDialogs();
-
-updateMenuControls();
+if(!visivel&&$('cartDialog').open){
+$('cartDialog').close();
 }
 
+}
+
+/* ATUALIZACAO DA COMANDA */
+
 async function atualizar(){
+
 if(!cliente||refreshing)return;
 
 refreshing=true;
 const atual=epoch;
 
 try{
+
 const dados=check(await banco.from('comandas')
 .select('id,status,barraca_id')
 .eq('cliente_id',cliente.id)
@@ -532,7 +653,14 @@ const dados=check(await banco.from('comandas')
 
 if(atual!==epoch)return;
 
-if(comanda?.id!==dados?.id)carrinho.clear();
+if(comanda?.id!==dados?.id){
+
+carrinho.clear();
+abertas.clear();
+$('search').value='';
+renderMenu();
+
+}
 
 comanda=dados;
 
@@ -540,27 +668,41 @@ show('choose',!comanda);
 show('session',!!comanda);
 show('menuArea',comanda?.status==='aberta');
 show('orders',!!comanda&&comanda.status!=='aguardando');
-show('viewOrders',!!comanda&&comanda.status!=='aguardando');
+show('sessionSummary',!!comanda&&comanda.status!=='aguardando');
 
 renderCart();
+atualizarQuantidades();
 
 if(!comanda){
+
+$('topConsumption').textContent=moeda(0);
+$('orderItems').replaceChildren();
+
+show('notice',true);
 message('Selecione sua barraca para começar.');
+
 return;
+
 }
 
 const b=barracas.find(x=>x.id===comanda.barraca_id);
 
-$('sessionTitle').textContent='Barraca '+(b?.numero||'');
+$('sessionTitle').textContent=
+'Barraca '+String(b?.numero||'').padStart(2,'0');
 
 const status={
-aguardando:'Aguardando autorização do atendente',
-aberta:'Liberada para pedidos',
-fechamento:'Fechamento solicitado. Aguarde o caixa na sua barraca.'
+aguardando:'◷ Aguardando autorização do atendente',
+aberta:'✓ Atendimento autorizado',
+fechamento:'$ Aguardando pagamento'
 };
 
 $('sessionStatus').textContent=status[comanda.status];
+
 message(status[comanda.status]);
+
+show('notice',comanda.status!=='aberta');
+
+$('close').disabled=comanda.status!=='aberta';
 
 if(comanda.status==='aguardando')return;
 
@@ -573,92 +715,133 @@ if(atual!==epoch)return;
 
 $('orderItems').replaceChildren();
 
-let total=0,pendente=0;
+let total=0;
+let pendente=0;
 
 const nomes={
-pendente:'Aguardando aceite',
-preparando:'Em preparação',
-parcial:'Entrega parcial',
-entregue:'Entregue',
-recusado:'Recusado',
-cancelado:'Cancelado'
+pendente:'◷ Aguardando aceite',
+preparando:'🍽️ Em preparação',
+parcial:'◷ Entrega parcial',
+entregue:'✓ Entregue',
+recusado:'✕ Recusado',
+cancelado:'✕ Cancelado'
 };
 
 for(const pedido of pedidos){
-for(const i of pedido.itens_pedido){
+
+for(const i of pedido.itens_pedido||[]){
 
 total+=i.quantidade_entregue*Number(i.preco_unitario);
 
 if(['pendente','preparando','parcial'].includes(i.status)){
-pendente+=Math.max(0,i.quantidade-i.quantidade_entregue-i.quantidade_cancelada)*Number(i.preco_unitario);
+
+pendente+=Math.max(
+0,
+i.quantidade-i.quantidade_entregue-i.quantidade_cancelada
+)*Number(i.preco_unitario);
+
 }
 
 const linha=node('div',undefined,'product');
 
 linha.append(
 node('strong',i.nome_produto),
-node('p',nomes[i.status]||i.status),
-node('small','Pedido: '+i.quantidade+
+node('span',nomes[i.status]||i.status,'orderStatus '+i.status),
+node(
+'p',
+'Pedido: '+i.quantidade+
 ' | Entregue: '+i.quantidade_entregue+
-' | Cancelado: '+i.quantidade_cancelada)
+' | Cancelado: '+i.quantidade_cancelada
+),
+node('small','Valor unitário: '+moeda(i.preco_unitario))
 );
 
 if(i.motivo_recusa){
 linha.append(node('p','Motivo: '+i.motivo_recusa));
 }
 
-if(i.status==='pendente'){
-linha.append(button('Cancelar',()=>action(async()=>{
+if(i.status==='pendente'&&comanda.status==='aberta'){
+
+linha.append(
+button('Cancelar',()=>action(async()=>{
+
 const motivo=prompt('Motivo do cancelamento:');
 
 if(!motivo?.trim())return;
 
 check(await banco.rpc('cancelar_item',{
-p_item:i.id,p_motivo:motivo
+p_item:i.id,
+p_motivo:motivo.trim()
 }));
 
-toast('Cancelamento realizado');
 await atualizar();
-}),'danger'));
+
+}),'danger')
+);
+
 }
 
 $('orderItems').append(linha);
+
 }
+
 }
 
 if(!$('orderItems').children.length){
-$('orderItems').append(node('p','Nenhum pedido enviado.'));
+
+$('orderItems').append(
+node('p','Você ainda não fez nenhum pedido.')
+);
+
 }
 
 $('consumption').textContent='Consumo: '+moeda(total);
-$('pending').textContent='Produtos pendentes: '+moeda(pendente);
+$('topConsumption').textContent=moeda(total);
+
+$('pending').textContent=
+'Produtos pendentes: '+moeda(pendente);
 
 }finally{
 refreshing=false;
 }
+
 }
 
+/* LOGIN E SESSAO */
+
 async function iniciar(){
+
 epoch++;
 
 cliente=null;
 comanda=null;
-carrinho.clear();
 
-closeDialogs();
-show('cartBar',false);
+carrinho.clear();
+abertas.clear();
+
+$('search').value='';
+
 show('customer',false);
 show('staff',false);
+show('notice',true);
+show('cartBar',false);
+
+document.body.classList.remove('hasCart');
+
+if($('cartDialog').open)$('cartDialog').close();
 
 const sessao=check(await banco.auth.getSession());
+
 user=sessao.session?.user||null;
 
 show('login',!user);
 show('account',!!user);
 
 if(!user){
+
 message('Entre para começar.');
 return;
+
 }
 
 $('username').textContent=user.email;
@@ -672,75 +855,149 @@ const funcionario=check(await banco.from('funcionarios')
 .maybeSingle());
 
 if(funcionario){
+
 show('staff',true);
-$('role').textContent=funcionario.nome+' — '+funcionario.perfil;
+
+$('role').textContent=
+funcionario.nome+' — '+funcionario.perfil;
+
 message('Acesso de funcionário identificado.');
+
 return;
+
 }
 
 cliente=check(await banco.from('clientes')
-.select('id,nome').eq('auth_id',user.id).maybeSingle());
+.select('id,nome')
+.eq('auth_id',user.id)
+.maybeSingle());
 
 if(!cliente){
+
 message('Cadastro de cliente não localizado.');
 return;
+
 }
 
+$('username').textContent=cliente.nome;
+
 barracas=check(await banco.from('barracas')
-.select('id,numero').eq('estabelecimento_id',est.id)
-.eq('ativo',true).order('numero'));
+.select('id,numero')
+.eq('estabelecimento_id',est.id)
+.eq('ativo',true)
+.order('numero'));
 
 $('barraca').replaceChildren();
 
 for(const b of barracas){
-const op=node('option','Barraca '+b.numero);
+
+const op=node(
+'option',
+'Barraca '+String(b.numero).padStart(2,'0')
+);
+
 op.value=b.id;
 $('barraca').append(op);
+
 }
 
 show('customer',true);
+
 await atualizar();
+
 }
 
+/* ENTRAR */
+
 $('loginForm').onsubmit=e=>{
+
 e.preventDefault();
 
 action(async()=>{
+
 check(await banco.auth.signInWithPassword({
 email:$('email').value.trim(),
 password:$('password').value
 }));
 
 $('password').value='';
+
 await iniciar();
+
 });
+
 };
 
+/* SAIR */
+
 $('logout').onclick=()=>action(async()=>{
+
 check(await banco.auth.signOut());
 await iniciar();
+
 });
 
+/* SOLICITAR BARRACA */
+
 $('request').onclick=()=>action(async()=>{
+
 check(await banco.rpc('solicitar_barraca',{
 p_barraca:$('barraca').value
 }));
 
 await atualizar();
+
 });
 
+/* ABRIR CARRINHO */
+
 $('openCart').onclick=()=>{
-if(busy||comanda?.status!=='aberta'||!carrinho.size)return;
+
+if(busy||comanda?.status!=='aberta')return;
+
+$('cartError').textContent='';
+
 renderCart();
-if(!$('cartDialog').open)$('cartDialog').showModal();
+
+$('cartDialog').showModal();
+
 };
 
-$('continueShopping').onclick=()=>{
+$('backMenu').onclick=()=>{
+
 if(!busy)$('cartDialog').close();
+
 };
 
-$('send').onclick=()=>action(async()=>{
-if(comanda?.status!=='aberta'||!carrinho.size)return;
+$('cartDialog').addEventListener('cancel',e=>{
+
+if(busy)e.preventDefault();
+
+});
+
+/* ENVIAR PEDIDO */
+
+$('send').onclick=async()=>{
+
+if(busy||!comanda||comanda.status!=='aberta'||
+!carrinho.size)return;
+
+busy=true;
+
+$('cartError').textContent='';
+$('send').disabled=true;
+$('send').textContent='Enviando...';
+$('backMenu').disabled=true;
+
+try{
+
+while(refreshing){
+await new Promise(resolve=>setTimeout(resolve,50));
+}
+
+if(comanda?.status!=='aberta'||!carrinho.size){
+throw new Error('A situação da comanda foi alterada.');
+}
 
 const itens=Array.from(carrinho,([id,q])=>({
 produto_id:id,
@@ -753,64 +1010,164 @@ p_itens:itens
 }));
 
 carrinho.clear();
+
 $('cartDialog').close();
 
 renderCart();
+atualizarQuantidades();
+
 toast('✓ Pedido enviado com sucesso!');
 
+try{
 await atualizar();
+}catch(e){
+message('Pedido enviado. Atualize a situação: '+e.message);
+show('notice',true);
+}
+
+}catch(e){
+
+$('cartError').textContent=e.message;
+message(e.message);
+show('notice',true);
+
+}finally{
+
+busy=false;
+
+$('send').textContent='Enviar pedido';
+$('backMenu').disabled=false;
+
+renderCart();
+
+}
+
+};
+
+/* MEUS PEDIDOS */
+
+$('viewOrders').onclick=()=>{
+
+$('orders').scrollIntoView({
+behavior:'smooth',
+block:'start'
 });
 
+};
+
+/* SOLICITAR FECHAMENTO */
+
 $('close').onclick=()=>{
+
 if(busy||comanda?.status!=='aberta')return;
 
-show('closeWarning',carrinho.size>0);
+$('closeError').textContent='';
 
-if(!$('closeDialog').open)$('closeDialog').showModal();
+show('unsentWarning',carrinho.size>0);
+
+$('closeDialog').showModal();
+
 };
 
 $('cancelClose').onclick=()=>{
+
 if(!busy)$('closeDialog').close();
+
 };
 
-$('confirmClose').onclick=()=>action(async()=>{
-if(comanda?.status!=='aberta')return;
+$('closeDialog').addEventListener('cancel',e=>{
+
+if(busy)e.preventDefault();
+
+});
+
+$('confirmClose').onclick=async()=>{
+
+if(busy||comanda?.status!=='aberta')return;
+
+busy=true;
+
+$('confirmClose').disabled=true;
+$('cancelClose').disabled=true;
+$('confirmClose').textContent='Solicitando...';
+$('closeError').textContent='';
+
+try{
+
+while(refreshing){
+await new Promise(resolve=>setTimeout(resolve,50));
+}
+
+if(comanda?.status!=='aberta'){
+throw new Error('A situação da comanda foi alterada.');
+}
 
 check(await banco.rpc('solicitar_fechamento',{
 p_comanda:comanda.id
 }));
 
 carrinho.clear();
+
 comanda.status='fechamento';
 
-closeDialogs();
+show('menuArea',false);
+
+$('close').disabled=true;
+
+$('closeDialog').close();
+
 renderCart();
 
-toast('✓ Fechamento solicitado!');
+toast('✓ Fechamento solicitado');
 
+try{
 await atualizar();
-});
-
-for(const id of ['cartDialog','closeDialog']){
-$(id).addEventListener('cancel',e=>{
-if(busy)e.preventDefault();
-});
+}catch(e){
+message('Fechamento solicitado. Atualize a situação.');
+show('notice',true);
 }
 
-$('viewOrders').onclick=()=>{
-$('orders').scrollIntoView({behavior:'smooth'});
+}catch(e){
+
+$('closeError').textContent=e.message;
+
+}finally{
+
+busy=false;
+
+$('confirmClose').disabled=false;
+$('cancelClose').disabled=false;
+$('confirmClose').textContent='Sim, fechar minha conta';
+
+renderCart();
+
+}
+
 };
 
+/* BUSCA E ATUALIZACAO AUTOMATICA */
+
 $('refresh').onclick=()=>action(atualizar);
+
 $('search').oninput=renderMenu;
 
 setInterval(()=>{
-if(cliente&&!busy){
-atualizar().catch(e=>message(e.message));
+
+if(cliente&&!busy&&
+!$('cartDialog').open&&
+!$('closeDialog').open){
+
+atualizar().catch(e=>{
+message(e.message);
+show('notice',true);
+});
+
 }
+
 },5000);
 
 action(iniciar);
+
 </script>
 </body>
 </html>
