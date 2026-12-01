@@ -56,22 +56,140 @@ body.hasCart footer{padding-bottom:110px}
 .menuHeading p{font-size:14px;color:#666;margin:0 0 12px}
 .searchBox{display:flex;align-items:center;gap:10px;background:white;border:1px solid #d4dad2;border-radius:12px;padding:0 14px}
 .searchBox input{border:0;outline:0;margin:0;min-height:50px;padding-left:0}
+
 .category{background:white;border:1px solid #dce2da;border-radius:14px;margin-bottom:12px;overflow:hidden;box-shadow:0 2px 6px #0001}
-.category summary{display:flex;align-items:center;gap:14px;padding:16px;min-height:82px;cursor:pointer;list-style:none;user-select:none}
-.category summary::-webkit-details-marker{display:none}
+
+.category summary,
+.ordersAccordion>summary{
+display:flex;
+align-items:center;
+gap:14px;
+padding:16px;
+min-height:82px;
+cursor:pointer;
+list-style:none;
+user-select:none;
+}
+
+summary::-webkit-details-marker{display:none}
+summary::marker{content:''}
+
 .categoryIcon{font-size:27px;background:#f4f3e9;width:48px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:12px;flex-shrink:0}
 .categoryInfo{flex:1;min-width:0}
 .categoryName{display:block;font-size:17px;font-weight:bold}
 .categoryCount{display:block;font-size:12px;color:#666;margin-top:5px}
 .chevron{font-size:24px;color:#164c3b;font-weight:bold;transition:transform .15s}
-.category[open] .chevron{transform:rotate(180deg)}
-.category[open] summary{background:#f0f5ef}
+
+details[open]>summary>.chevron{
+transform:rotate(180deg);
+}
+
+.category[open]>summary{background:#f0f5ef}
 .categoryBody{padding:0 16px;border-top:1px solid #dce2da}
 .productInfo{flex:1;min-width:0}
 .quantityControls{display:flex;align-items:center;justify-content:center;gap:8px;flex-shrink:0}
 .quantityControls button{width:42px;height:44px;padding:0;font-size:23px;font-weight:bold}
 .quantityNumber{min-width:22px;text-align:center;font-size:17px;font-weight:bold}
 .quantityLabel{font-size:11px;color:#164c3b;text-align:center;margin-top:3px}
+
+/* MEUS PEDIDOS EXPANSIVEL */
+
+#orders{
+padding:0;
+overflow:hidden;
+scroll-margin-top:12px;
+}
+
+.ordersAccordion>summary{
+background:white;
+}
+
+.ordersAccordion[open]>summary{
+background:#f0f5ef;
+}
+
+.ordersBody{
+padding:12px;
+border-top:1px solid #dce2da;
+}
+
+.orderGroup{
+border:1px solid #dce2da;
+border-radius:12px;
+margin-bottom:10px;
+overflow:hidden;
+}
+
+.orderGroup:last-child{
+margin-bottom:0;
+}
+
+.orderGroup>summary{
+display:flex;
+align-items:center;
+gap:10px;
+padding:14px 12px;
+cursor:pointer;
+list-style:none;
+min-height:65px;
+}
+
+.orderGroup[open]>summary{
+background:#f4f6f2;
+}
+
+.orderGroupIcon{
+font-size:23px;
+width:32px;
+flex-shrink:0;
+text-align:center;
+}
+
+.orderGroupName{
+font-weight:bold;
+font-size:14px;
+display:block;
+}
+
+.orderGroupCount{
+font-size:12px;
+color:#666;
+display:block;
+margin-top:5px;
+}
+
+.orderGroupBody{
+padding:0 14px;
+border-top:1px solid #e2e5df;
+}
+
+.emptyOrders{
+font-size:13px;
+color:#666;
+padding:12px 0;
+}
+
+.ordersTotal{
+padding:18px;
+border-top:1px solid #dce2da;
+background:#fafbf8;
+}
+
+.ordersTotal h3{
+margin:6px 0 10px;
+}
+
+#pending{
+font-size:13px;
+color:#555;
+}
+
+.refusalReason{
+background:#f8e7e5;
+border-radius:8px;
+padding:10px;
+color:#7c211d!important;
+}
 
 /* CARRINHO FIXO */
 
@@ -89,13 +207,15 @@ body.hasCart footer{padding-bottom:110px}
 dialog{border:0;border-radius:18px;padding:22px;width:calc(100% - 28px);max-width:540px;max-height:85vh;overflow:auto;color:#26352e;background:white;box-shadow:0 10px 40px #0004}
 dialog::backdrop{background:#0009}
 #cartTotal{background:#eef4ed;border-radius:10px;padding:15px;font-size:21px}
-#cartError,#closeError{color:#a62b25;font-size:14px;font-weight:bold;overflow-wrap:anywhere}
+#cartError,#closeError,#logoutError{color:#a62b25;font-size:14px;font-weight:bold;overflow-wrap:anywhere}
 #toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#26352e;color:white;padding:12px 20px;border-radius:12px;z-index:30;font-size:14px;text-align:center;max-width:90%}
+
 .orderStatus{font-size:13px;font-weight:bold;display:inline-block;padding:7px 10px;background:#edf1ed;border-radius:7px;margin:4px 0}
 .orderStatus.recusado,.orderStatus.cancelado{background:#f8e7e5;color:#a62b25}
 .orderStatus.pendente{background:#fff0cb;color:#684800}
 .orderStatus.preparando,.orderStatus.parcial{background:#e7edf7;color:#344563}
 .orderStatus.entregue{background:#e7f2e7;color:#164c3b}
+
 #consumption{font-size:22px;color:#164c3b}
 .accountCard{margin-top:24px;font-size:13px;overflow-wrap:anywhere}
 
@@ -103,7 +223,7 @@ dialog::backdrop{background:#0009}
 main{padding:12px}
 header h1{font-size:29px}
 .categoryName{font-size:16px}
-.category summary{gap:10px;padding:14px}
+.category summary,.ordersAccordion>summary{gap:10px;padding:14px}
 .categoryIcon{width:43px;height:43px}
 .categoryBody{padding:0 12px}
 .quantityControls{gap:5px}
@@ -117,6 +237,7 @@ header h1{font-size:29px}
 <body>
 
 <header>
+
 <div class="logo">
 <svg viewBox="0 0 120 95" width="110" height="85">
 <circle cx="60" cy="37" r="30" fill="#f7c76c"/>
@@ -136,6 +257,7 @@ stroke="#ffffff" stroke-width="4" fill="none" stroke-linecap="round"/>
 <div class="brand">CARRINHO</div>
 <h1>É NÓIS NA FITA</h1>
 <div class="tagline">Sol, praia e bons momentos.</div>
+
 </header>
 
 <main>
@@ -208,12 +330,45 @@ Atualizar situação
 
 </div>
 
+<!-- MEUS PEDIDOS -->
+
 <div class="card" id="orders" hidden>
-<h2>📋 Meus pedidos</h2>
-<div id="orderItems"></div>
-<h3 id="consumption"></h3>
-<p id="pending"></p>
-<button class="full" id="close">Solicitar fechamento</button>
+
+<details class="ordersAccordion" id="ordersAccordion">
+
+<summary>
+
+<span class="categoryIcon">📋</span>
+
+<span class="categoryInfo">
+<span class="categoryName">Meus pedidos</span>
+<span class="categoryCount" id="ordersCount">
+0 registros de pedidos
+</span>
+</span>
+
+<span class="chevron">⌄</span>
+
+</summary>
+
+<div class="ordersBody" id="orderItems"></div>
+
+</details>
+
+<div class="ordersTotal">
+
+<small>Seu consumo atual</small>
+
+<h3 id="consumption">R$ 0,00</h3>
+
+<p id="pending">Produtos pendentes: R$ 0,00</p>
+
+<button class="full" id="close">
+Solicitar fechamento
+</button>
+
+</div>
+
 </div>
 
 </div>
@@ -225,13 +380,18 @@ Atualizar situação
 </div>
 
 <div class="card accountCard" id="account" hidden>
+
 <div class="row">
+
 <div>
 <strong id="username"></strong>
 <div><small>✓ Sessão conectada</small></div>
 </div>
+
 <button class="secondary" id="logout">Sair</button>
+
 </div>
+
 </div>
 
 </main>
@@ -239,7 +399,9 @@ Atualizar situação
 <!-- CARRINHO FIXO -->
 
 <div id="cartBar" hidden>
+
 <div class="cartBarContent">
+
 <div class="cartBarIcon">🛒</div>
 
 <div class="cartBarInfo">
@@ -248,38 +410,89 @@ Atualizar situação
 </div>
 
 <div id="cartBarTotal">R$ 0,00</div>
+
 <button id="openCart">Ver</button>
+
 </div>
+
 </div>
 
 <!-- JANELA DO CARRINHO -->
 
 <dialog id="cartDialog">
+
 <h2>🛒 Meu carrinho</h2>
+
 <div id="cartItems"></div>
+
 <h3 id="cartTotal"></h3>
+
 <p id="cartError" role="alert"></p>
-<button class="full" id="send">Enviar pedido</button>
-<button class="secondary full" id="backMenu">Continuar escolhendo</button>
+
+<button class="full" id="send">
+Enviar pedido
+</button>
+
+<button class="secondary full" id="backMenu">
+Continuar escolhendo
+</button>
+
 </dialog>
 
 <!-- CONFIRMACAO DE FECHAMENTO -->
 
 <dialog id="closeDialog">
+
 <h2>Realmente deseja fechar sua conta?</h2>
+
 <p>O atendente será informado e você deverá aguardar o pagamento.</p>
+
 <p id="unsentWarning" hidden>
 Os produtos ainda não enviados do carrinho serão descartados.
 </p>
+
 <p id="closeError" role="alert"></p>
-<button class="full" id="confirmClose">Sim, fechar minha conta</button>
-<button class="secondary full" id="cancelClose">Não, continuar consumindo</button>
+
+<button class="full" id="confirmClose">
+Sim, fechar minha conta
+</button>
+
+<button class="secondary full" id="cancelClose">
+Não, continuar consumindo
+</button>
+
+</dialog>
+
+<!-- CONFIRMACAO DE SAIDA -->
+
+<dialog id="logoutDialog">
+
+<h2>Realmente deseja sair?</h2>
+
+<p>Deseja encerrar sua sessão?</p>
+
+<p>Sua comanda e os pedidos já enviados continuarão registrados.</p>
+
+<p id="logoutWarning" hidden>
+Atenção: os produtos ainda não enviados do carrinho serão descartados.
+</p>
+
+<p id="logoutError" role="alert"></p>
+
+<button class="danger full" id="confirmLogout">
+Sim, sair
+</button>
+
+<button class="secondary full" id="cancelLogout">
+Não, continuar
+</button>
+
 </dialog>
 
 <div id="toast" role="status" hidden></div>
 
 <footer>
-É Nóis na Fita — Cliente versão 1.4 — Ambiente de testes
+É Nóis na Fita — Cliente versão 1.5 — Ambiente de testes
 </footer>
 
 <script>
@@ -292,18 +505,23 @@ const banco=window.supabase.createClient(
 const $=id=>document.getElementById(id);
 
 const moeda=v=>Number(v).toLocaleString('pt-BR',{
-style:'currency',currency:'BRL'
+style:'currency',
+currency:'BRL'
 });
 
 const show=(id,v)=>$(id).hidden=!v;
 
 let user=null,cliente=null,est=null,comanda=null;
+
 let categorias=[],produtos=[],barracas=[];
+
 let carrinho=new Map();
 let abertas=new Set();
+let pedidosAbertos=new Set();
 
 let busy=false,refreshing=false,epoch=0;
 let toastTimer=null;
+let ultimaAssinaturaPedidos=null;
 
 const categoryIcons={
 'cervejas':'🍺',
@@ -315,6 +533,45 @@ const categoryIcons={
 'pasteis':'🥟',
 'porcoes e combos':'🍤'
 };
+
+const gruposPedidos=[
+
+{
+id:'pendente',
+nome:'Aguardando aceite',
+icone:'📋',
+status:['pendente']
+},
+
+{
+id:'preparando',
+nome:'Em preparação',
+icone:'🍽️',
+status:['preparando']
+},
+
+{
+id:'parcial',
+nome:'Entrega parcial',
+icone:'⏳',
+status:['parcial']
+},
+
+{
+id:'entregue',
+nome:'Entregues',
+icone:'✅',
+status:['entregue']
+},
+
+{
+id:'recusados',
+nome:'Recusados e cancelados',
+icone:'❌',
+status:['recusado','cancelado']
+}
+
+];
 
 function normalizar(t){
 return String(t||'')
@@ -334,45 +591,72 @@ return r.data;
 }
 
 function node(tag,text,cls){
+
 const el=document.createElement(tag);
+
 if(text!==undefined)el.textContent=text;
+
 if(cls)el.className=cls;
+
 return el;
+
 }
 
 function button(text,fn,cls){
+
 const el=node('button',text,cls);
+
 el.type='button';
 el.onclick=fn;
+
 return el;
+
 }
 
 function toast(t){
+
 $('toast').textContent=t;
+
 show('toast',true);
+
 clearTimeout(toastTimer);
+
 toastTimer=setTimeout(()=>{
 show('toast',false);
 },2000);
+
 }
 
 async function action(fn){
+
 if(busy)return;
+
 busy=true;
 
 try{
+
 while(refreshing){
 await new Promise(resolve=>setTimeout(resolve,50));
 }
+
 await fn();
+
 }catch(e){
+
 message('Atenção: '+e.message);
+
 show('notice',true);
+
 toast(e.message);
+
 }finally{
+
 busy=false;
+
 $('send').disabled=!carrinho.size;
+
 }
+
 }
 
 /* CARREGAR CARDAPIO */
@@ -397,6 +681,7 @@ check(await banco.from('produtos')
 .order('nome')):[];
 
 renderMenu();
+
 }
 
 /* ALTERAR QUANTIDADE */
@@ -409,17 +694,25 @@ const atual=carrinho.get(id)||0;
 const nova=atual+delta;
 
 if(nova<=0){
+
 carrinho.delete(id);
+
 }else{
+
 carrinho.set(id,nova);
+
 }
 
 renderCart();
+
 atualizarQuantidades();
 
 if(delta>0&&!$('cartDialog').open){
+
 toast('✓ Produto adicionado ao carrinho');
+
 }
+
 }
 
 /* CONTROLES DE QUANTIDADE */
@@ -427,7 +720,9 @@ toast('✓ Produto adicionado ao carrinho');
 function criarControles(p){
 
 const area=node('div');
+
 const controles=node('div',undefined,'quantityControls');
+
 const q=carrinho.get(p.id)||0;
 
 const menos=button('−',()=>{
@@ -436,9 +731,11 @@ alterarQuantidade(p.id,-1);
 
 menos.disabled=q===0;
 menos.dataset.minus=p.id;
+
 menos.setAttribute('aria-label','Remover '+p.nome);
 
 const quantidade=node('span',String(q),'quantityNumber');
+
 quantidade.dataset.quantity=p.id;
 
 const mais=button('+',()=>{
@@ -456,25 +753,34 @@ q>0?'No carrinho':'',
 );
 
 label.dataset.quantityLabel=p.id;
+
 area.append(controles,label);
 
 return area;
+
 }
 
 function atualizarQuantidades(){
 
 document.querySelectorAll('[data-quantity]').forEach(el=>{
+
 el.textContent=carrinho.get(el.dataset.quantity)||0;
+
 });
 
 document.querySelectorAll('[data-minus]').forEach(el=>{
+
 el.disabled=!(carrinho.get(el.dataset.minus)>0);
+
 });
 
 document.querySelectorAll('[data-quantity-label]').forEach(el=>{
+
 el.textContent=carrinho.get(el.dataset.quantityLabel)>0?
 'No carrinho':'';
+
 });
+
 }
 
 /* CATEGORIAS EXPANSIVEIS */
@@ -482,9 +788,11 @@ el.textContent=carrinho.get(el.dataset.quantityLabel)>0?
 function renderMenu(){
 
 const painel=$('menu');
+
 painel.replaceChildren();
 
 const busca=normalizar($('search').value);
+
 let encontrados=0;
 
 for(const c of categorias){
@@ -503,6 +811,7 @@ if(!lista.length)continue;
 encontrados+=lista.length;
 
 const card=node('details',undefined,'category');
+
 card.open=!!busca||abertas.has(c.id);
 
 const resumo=node('summary');
@@ -516,12 +825,15 @@ categoryIcons[normalizar(c.nome)]||'🍽️',
 const info=node('span',undefined,'categoryInfo');
 
 info.append(
+
 node('span',c.nome,'categoryName'),
+
 node(
 'span',
 lista.length+(lista.length===1?' produto':' produtos'),
 'categoryCount'
 )
+
 );
 
 resumo.append(
@@ -537,9 +849,13 @@ card.addEventListener('toggle',()=>{
 if(!card.isConnected||normalizar($('search').value))return;
 
 if(card.open){
+
 abertas.add(c.id);
+
 }else{
+
 abertas.delete(c.id);
+
 }
 
 });
@@ -549,6 +865,7 @@ const corpo=node('div',undefined,'categoryBody');
 for(const p of lista){
 
 const linha=node('div',undefined,'row product');
+
 const detalhes=node('div',undefined,'productInfo');
 
 detalhes.append(
@@ -557,23 +874,31 @@ node('span',moeda(p.preco),'price')
 );
 
 if(p.descricao){
+
 detalhes.append(node('p',p.descricao));
+
 }
 
 linha.append(detalhes,criarControles(p));
+
 corpo.append(linha);
 
 }
 
 card.append(corpo);
+
 painel.append(card);
 
 }
 
 if(!encontrados){
+
 const vazio=node('div',undefined,'card');
+
 vazio.append(node('p','Nenhum produto encontrado.'));
+
 painel.append(vazio);
+
 }
 
 }
@@ -594,27 +919,39 @@ const p=produtos.find(x=>x.id===id);
 if(!p)continue;
 
 total+=q*Number(p.preco);
+
 quantidadeTotal+=q;
 
 const linha=node('div',undefined,'row product');
+
 const info=node('div',undefined,'productInfo');
 
 info.append(
+
 node('strong',p.nome),
+
 node('small',moeda(p.preco)+' / un.'),
+
 node('p','Subtotal: '+moeda(q*Number(p.preco)))
+
 );
 
 linha.append(info,criarControles(p));
+
 $('cartItems').append(linha);
 
 }
 
 if(!quantidadeTotal){
-$('cartItems').append(node('p','Seu carrinho está vazio.'));
+
+$('cartItems').append(
+node('p','Seu carrinho está vazio.')
+);
+
 }
 
 $('cartTotal').textContent='Total: '+moeda(total);
+
 $('cartBarTotal').textContent=moeda(total);
 
 $('cartBarCount').textContent=
@@ -629,8 +966,303 @@ document.body.classList.toggle('hasCart',visivel);
 $('send').disabled=!quantidadeTotal||busy;
 
 if(!visivel&&$('cartDialog').open){
+
 $('cartDialog').close();
+
 }
+
+}
+
+/* RESET DOS PEDIDOS */
+
+function resetPedidos(){
+
+pedidosAbertos.clear();
+
+ultimaAssinaturaPedidos=null;
+
+$('ordersAccordion').open=false;
+
+$('orderItems').replaceChildren();
+
+$('ordersCount').textContent='0 registros de pedidos';
+
+$('consumption').textContent=moeda(0);
+
+$('topConsumption').textContent=moeda(0);
+
+$('pending').textContent='Produtos pendentes: '+moeda(0);
+
+}
+
+/* RENDERIZAR ITEM DO PEDIDO */
+
+function criarItemPedido(i){
+
+const nomes={
+
+pendente:'◷ Aguardando aceite',
+preparando:'🍽️ Em preparação',
+parcial:'◷ Entrega parcial',
+entregue:'✓ Entregue',
+recusado:'✕ Recusado',
+cancelado:'✕ Cancelado'
+
+};
+
+const linha=node('div',undefined,'product');
+
+linha.append(
+
+node('strong',i.quantidade+' × '+i.nome_produto),
+
+node(
+'span',
+nomes[i.status]||i.status,
+'orderStatus '+i.status
+),
+
+node(
+'p',
+'Pedido: '+i.quantidade+
+' | Entregue: '+i.quantidade_entregue+
+' | Cancelado: '+i.quantidade_cancelada
+),
+
+node(
+'small',
+'Valor unitário: '+moeda(i.preco_unitario)
+)
+
+);
+
+if(i.quantidade_entregue>0){
+
+linha.append(
+node(
+'p',
+'Valor consumido: '+
+moeda(i.quantidade_entregue*Number(i.preco_unitario))
+)
+);
+
+}
+
+if(i.motivo_recusa){
+
+linha.append(
+node(
+'p',
+'Motivo: '+i.motivo_recusa,
+'refusalReason'
+)
+);
+
+}
+
+if(i.status==='pendente'&&comanda?.status==='aberta'){
+
+linha.append(
+
+button('Cancelar',()=>action(async()=>{
+
+if(comanda?.status!=='aberta')return;
+
+const motivo=prompt('Motivo do cancelamento:');
+
+if(!motivo?.trim())return;
+
+check(await banco.rpc('cancelar_item',{
+
+p_item:i.id,
+p_motivo:motivo.trim()
+
+}));
+
+await atualizar();
+
+}),'danger')
+
+);
+
+}
+
+return linha;
+
+}
+
+/* PEDIDOS EXPANSIVEIS */
+
+function renderPedidos(pedidos){
+
+const itens=[];
+
+for(const pedido of pedidos){
+
+for(const i of pedido.itens_pedido||[]){
+
+itens.push(i);
+
+}
+
+}
+
+let total=0;
+let pendente=0;
+
+for(const i of itens){
+
+total+=i.quantidade_entregue*Number(i.preco_unitario);
+
+if(['pendente','preparando','parcial'].includes(i.status)){
+
+pendente+=Math.max(
+0,
+i.quantidade-i.quantidade_entregue-i.quantidade_cancelada
+)*Number(i.preco_unitario);
+
+}
+
+}
+
+$('consumption').textContent=moeda(total);
+
+$('topConsumption').textContent=moeda(total);
+
+$('pending').textContent=
+'Produtos pendentes: '+moeda(pendente);
+
+$('ordersCount').textContent=
+itens.length+
+(itens.length===1?
+' registro de pedido':
+' registros de pedidos');
+
+const assinatura=JSON.stringify({
+
+status:comanda?.status,
+
+itens:itens
+
+});
+
+/* Evita reconstruir a interface a cada 5 segundos
+quando os pedidos nao sofreram alteracoes. */
+
+if(assinatura===ultimaAssinaturaPedidos)return;
+
+const painel=$('orderItems');
+
+/* Preserva as secoes abertas antes da atualizacao. */
+
+painel.querySelectorAll('details[data-group]').forEach(el=>{
+
+if(el.open){
+
+pedidosAbertos.add(el.dataset.group);
+
+}else{
+
+pedidosAbertos.delete(el.dataset.group);
+
+}
+
+});
+
+painel.replaceChildren();
+
+for(const grupo of gruposPedidos){
+
+const lista=itens.filter(i=>
+grupo.status.includes(i.status)
+);
+
+const secao=node('details',undefined,'orderGroup');
+
+secao.dataset.group=grupo.id;
+
+secao.open=pedidosAbertos.has(grupo.id);
+
+const resumo=node('summary');
+
+const info=node('span',undefined,'categoryInfo');
+
+info.append(
+
+node(
+'span',
+grupo.nome,
+'orderGroupName'
+),
+
+node(
+'span',
+lista.length+
+(lista.length===1?' registro':' registros'),
+'orderGroupCount'
+)
+
+);
+
+resumo.append(
+
+node('span',grupo.icone,'orderGroupIcon'),
+
+info,
+
+node('span','⌄','chevron')
+
+);
+
+secao.append(resumo);
+
+secao.addEventListener('toggle',()=>{
+
+if(!secao.isConnected)return;
+
+if(secao.open){
+
+pedidosAbertos.add(grupo.id);
+
+}else{
+
+pedidosAbertos.delete(grupo.id);
+
+}
+
+});
+
+const corpo=node('div',undefined,'orderGroupBody');
+
+if(!lista.length){
+
+corpo.append(
+
+node(
+'p',
+'Nenhum produto nesta situação.',
+'emptyOrders'
+)
+
+);
+
+}else{
+
+for(const i of lista){
+
+corpo.append(criarItemPedido(i));
+
+}
+
+}
+
+secao.append(corpo);
+
+painel.append(secao);
+
+}
+
+ultimaAssinaturaPedidos=assinatura;
 
 }
 
@@ -641,6 +1273,7 @@ async function atualizar(){
 if(!cliente||refreshing)return;
 
 refreshing=true;
+
 const atual=epoch;
 
 try{
@@ -656,8 +1289,13 @@ if(atual!==epoch)return;
 if(comanda?.id!==dados?.id){
 
 carrinho.clear();
+
 abertas.clear();
+
 $('search').value='';
+
+resetPedidos();
+
 renderMenu();
 
 }
@@ -665,20 +1303,29 @@ renderMenu();
 comanda=dados;
 
 show('choose',!comanda);
+
 show('session',!!comanda);
+
 show('menuArea',comanda?.status==='aberta');
-show('orders',!!comanda&&comanda.status!=='aguardando');
-show('sessionSummary',!!comanda&&comanda.status!=='aguardando');
+
+show(
+'orders',
+!!comanda&&comanda.status!=='aguardando'
+);
+
+show(
+'sessionSummary',
+!!comanda&&comanda.status!=='aguardando'
+);
 
 renderCart();
+
 atualizarQuantidades();
 
 if(!comanda){
 
-$('topConsumption').textContent=moeda(0);
-$('orderItems').replaceChildren();
-
 show('notice',true);
+
 message('Selecione sua barraca para começar.');
 
 return;
@@ -691,9 +1338,13 @@ $('sessionTitle').textContent=
 'Barraca '+String(b?.numero||'').padStart(2,'0');
 
 const status={
+
 aguardando:'◷ Aguardando autorização do atendente',
+
 aberta:'✓ Atendimento autorizado',
+
 fechamento:'$ Aguardando pagamento'
+
 };
 
 $('sessionStatus').textContent=status[comanda.status];
@@ -713,96 +1364,12 @@ const pedidos=check(await banco.from('pedidos')
 
 if(atual!==epoch)return;
 
-$('orderItems').replaceChildren();
-
-let total=0;
-let pendente=0;
-
-const nomes={
-pendente:'◷ Aguardando aceite',
-preparando:'🍽️ Em preparação',
-parcial:'◷ Entrega parcial',
-entregue:'✓ Entregue',
-recusado:'✕ Recusado',
-cancelado:'✕ Cancelado'
-};
-
-for(const pedido of pedidos){
-
-for(const i of pedido.itens_pedido||[]){
-
-total+=i.quantidade_entregue*Number(i.preco_unitario);
-
-if(['pendente','preparando','parcial'].includes(i.status)){
-
-pendente+=Math.max(
-0,
-i.quantidade-i.quantidade_entregue-i.quantidade_cancelada
-)*Number(i.preco_unitario);
-
-}
-
-const linha=node('div',undefined,'product');
-
-linha.append(
-node('strong',i.nome_produto),
-node('span',nomes[i.status]||i.status,'orderStatus '+i.status),
-node(
-'p',
-'Pedido: '+i.quantidade+
-' | Entregue: '+i.quantidade_entregue+
-' | Cancelado: '+i.quantidade_cancelada
-),
-node('small','Valor unitário: '+moeda(i.preco_unitario))
-);
-
-if(i.motivo_recusa){
-linha.append(node('p','Motivo: '+i.motivo_recusa));
-}
-
-if(i.status==='pendente'&&comanda.status==='aberta'){
-
-linha.append(
-button('Cancelar',()=>action(async()=>{
-
-const motivo=prompt('Motivo do cancelamento:');
-
-if(!motivo?.trim())return;
-
-check(await banco.rpc('cancelar_item',{
-p_item:i.id,
-p_motivo:motivo.trim()
-}));
-
-await atualizar();
-
-}),'danger')
-);
-
-}
-
-$('orderItems').append(linha);
-
-}
-
-}
-
-if(!$('orderItems').children.length){
-
-$('orderItems').append(
-node('p','Você ainda não fez nenhum pedido.')
-);
-
-}
-
-$('consumption').textContent='Consumo: '+moeda(total);
-$('topConsumption').textContent=moeda(total);
-
-$('pending').textContent=
-'Produtos pendentes: '+moeda(pendente);
+renderPedidos(pedidos);
 
 }finally{
+
 refreshing=false;
+
 }
 
 }
@@ -814,32 +1381,45 @@ async function iniciar(){
 epoch++;
 
 cliente=null;
+
 comanda=null;
 
 carrinho.clear();
+
 abertas.clear();
+
+resetPedidos();
 
 $('search').value='';
 
 show('customer',false);
+
 show('staff',false);
+
 show('notice',true);
+
 show('cartBar',false);
 
 document.body.classList.remove('hasCart');
 
 if($('cartDialog').open)$('cartDialog').close();
 
+if($('closeDialog').open)$('closeDialog').close();
+
+if($('logoutDialog').open)$('logoutDialog').close();
+
 const sessao=check(await banco.auth.getSession());
 
 user=sessao.session?.user||null;
 
 show('login',!user);
+
 show('account',!!user);
 
 if(!user){
 
 message('Entre para começar.');
+
 return;
 
 }
@@ -875,6 +1455,7 @@ cliente=check(await banco.from('clientes')
 if(!cliente){
 
 message('Cadastro de cliente não localizado.');
+
 return;
 
 }
@@ -897,6 +1478,7 @@ const op=node(
 );
 
 op.value=b.id;
+
 $('barraca').append(op);
 
 }
@@ -916,8 +1498,11 @@ e.preventDefault();
 action(async()=>{
 
 check(await banco.auth.signInWithPassword({
+
 email:$('email').value.trim(),
+
 password:$('password').value
+
 }));
 
 $('password').value='';
@@ -928,21 +1513,94 @@ await iniciar();
 
 };
 
-/* SAIR */
+/* SAIR COM CONFIRMACAO */
 
-$('logout').onclick=()=>action(async()=>{
+$('logout').onclick=()=>{
 
-check(await banco.auth.signOut());
-await iniciar();
+if(busy)return;
+
+$('logoutError').textContent='';
+
+show('logoutWarning',carrinho.size>0);
+
+$('logoutDialog').showModal();
+
+};
+
+$('cancelLogout').onclick=()=>{
+
+if(!busy){
+
+$('logoutDialog').close();
+
+}
+
+};
+
+$('logoutDialog').addEventListener('cancel',e=>{
+
+if(busy)e.preventDefault();
 
 });
+
+$('confirmLogout').onclick=async()=>{
+
+if(busy)return;
+
+busy=true;
+
+$('confirmLogout').disabled=true;
+
+$('cancelLogout').disabled=true;
+
+$('confirmLogout').textContent='Saindo...';
+
+$('logoutError').textContent='';
+
+try{
+
+while(refreshing){
+
+await new Promise(resolve=>setTimeout(resolve,50));
+
+}
+
+check(await banco.auth.signOut());
+
+$('logoutDialog').close();
+
+await iniciar();
+
+}catch(e){
+
+$('logoutError').textContent=e.message;
+
+message('Atenção: '+e.message);
+
+show('notice',true);
+
+}finally{
+
+busy=false;
+
+$('confirmLogout').disabled=false;
+
+$('cancelLogout').disabled=false;
+
+$('confirmLogout').textContent='Sim, sair';
+
+}
+
+};
 
 /* SOLICITAR BARRACA */
 
 $('request').onclick=()=>action(async()=>{
 
 check(await banco.rpc('solicitar_barraca',{
+
 p_barraca:$('barraca').value
+
 }));
 
 await atualizar();
@@ -979,34 +1637,51 @@ if(busy)e.preventDefault();
 
 $('send').onclick=async()=>{
 
-if(busy||!comanda||comanda.status!=='aberta'||
-!carrinho.size)return;
+if(
+busy||
+!comanda||
+comanda.status!=='aberta'||
+!carrinho.size
+)return;
 
 busy=true;
 
 $('cartError').textContent='';
+
 $('send').disabled=true;
+
 $('send').textContent='Enviando...';
+
 $('backMenu').disabled=true;
 
 try{
 
 while(refreshing){
+
 await new Promise(resolve=>setTimeout(resolve,50));
+
 }
 
 if(comanda?.status!=='aberta'||!carrinho.size){
+
 throw new Error('A situação da comanda foi alterada.');
+
 }
 
 const itens=Array.from(carrinho,([id,q])=>({
+
 produto_id:id,
+
 quantidade:q
+
 }));
 
 check(await banco.rpc('enviar_pedido',{
+
 p_comanda:comanda.id,
+
 p_itens:itens
+
 }));
 
 carrinho.clear();
@@ -1014,21 +1689,29 @@ carrinho.clear();
 $('cartDialog').close();
 
 renderCart();
+
 atualizarQuantidades();
 
 toast('✓ Pedido enviado com sucesso!');
 
 try{
+
 await atualizar();
+
 }catch(e){
+
 message('Pedido enviado. Atualize a situação: '+e.message);
+
 show('notice',true);
+
 }
 
 }catch(e){
 
 $('cartError').textContent=e.message;
+
 message(e.message);
+
 show('notice',true);
 
 }finally{
@@ -1036,6 +1719,7 @@ show('notice',true);
 busy=false;
 
 $('send').textContent='Enviar pedido';
+
 $('backMenu').disabled=false;
 
 renderCart();
@@ -1044,13 +1728,18 @@ renderCart();
 
 };
 
-/* MEUS PEDIDOS */
+/* ACESSO RAPIDO AOS PEDIDOS */
 
 $('viewOrders').onclick=()=>{
 
+$('ordersAccordion').open=true;
+
 $('orders').scrollIntoView({
+
 behavior:'smooth',
+
 block:'start'
+
 });
 
 };
@@ -1088,22 +1777,31 @@ if(busy||comanda?.status!=='aberta')return;
 busy=true;
 
 $('confirmClose').disabled=true;
+
 $('cancelClose').disabled=true;
+
 $('confirmClose').textContent='Solicitando...';
+
 $('closeError').textContent='';
 
 try{
 
 while(refreshing){
+
 await new Promise(resolve=>setTimeout(resolve,50));
+
 }
 
 if(comanda?.status!=='aberta'){
+
 throw new Error('A situação da comanda foi alterada.');
+
 }
 
 check(await banco.rpc('solicitar_fechamento',{
+
 p_comanda:comanda.id
+
 }));
 
 carrinho.clear();
@@ -1121,10 +1819,15 @@ renderCart();
 toast('✓ Fechamento solicitado');
 
 try{
+
 await atualizar();
+
 }catch(e){
+
 message('Fechamento solicitado. Atualize a situação.');
+
 show('notice',true);
+
 }
 
 }catch(e){
@@ -1136,7 +1839,9 @@ $('closeError').textContent=e.message;
 busy=false;
 
 $('confirmClose').disabled=false;
+
 $('cancelClose').disabled=false;
+
 $('confirmClose').textContent='Sim, fechar minha conta';
 
 renderCart();
@@ -1153,13 +1858,20 @@ $('search').oninput=renderMenu;
 
 setInterval(()=>{
 
-if(cliente&&!busy&&
+if(
+cliente&&
+!busy&&
 !$('cartDialog').open&&
-!$('closeDialog').open){
+!$('closeDialog').open&&
+!$('logoutDialog').open
+){
 
 atualizar().catch(e=>{
+
 message(e.message);
+
 show('notice',true);
+
 });
 
 }
