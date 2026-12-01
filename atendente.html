@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>É Nóis na Fita - Atendimento</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f5ef;color:#222;font-family:Arial,sans-serif}
+header{background:#245b36;color:white;text-align:center;padding:20px}
+header h1{margin:5px;font-size:26px}
+main{max-width:1100px;margin:auto;padding:15px}
+.card{background:white;border-radius:12px;padding:18px;margin-bottom:15px;box-shadow:0 2px 8px #0001}
+input,button{font:inherit;padding:12px;border-radius:8px}
+input{width:100%;border:1px solid #aaa;margin:5px 0}
+button{background:#245b36;color:white;border:0;cursor:pointer;margin:4px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.full{width:100%;margin:5px 0}
+.secondary{background:#344563}
+.danger{background:#a62b25}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px}
+.barraca{border:2px solid #bbb;padding:12px 5px;border-radius:9px;text-align:center;background:#eee;color:#222}
+.barraca strong{display:block;font-size:24px;margin:5px}
+.livre{background:#eee}
+.aguardando{background:#ffe39a;border-color:#986000}
+.aberta{background:#234d83;color:white;border-color:#234d83}
+.fechamento{background:#4c356e;color:white;border-color:#4c356e}
+.item{border-bottom:1px solid #ddd;padding:14px 0}
+.item h3{margin:4px 0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.stats strong{display:block;font-size:25px;margin:8px}
+h2{font-size:20px}
+small{font-size:12px}
+[hidden]{display:none!important}
+#message{overflow-wrap:anywhere}
+footer{text-align:center;padding:20px;color:#666;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<div>CARRINHO É NÓIS NA FITA</div>
+<h1>Central de Atendimento</h1>
+</header>
+
+<main>
+
+<section class="card" id="login">
+<h2>Acesso do atendente</h2>
+<form id="loginForm">
+<input id="email" type="email" placeholder="E-mail" required>
+<input id="password" type="password" placeholder="Senha" required>
+<button class="full" type="submit">Entrar</button>
+</form>
+</section>
+
+<section class="card" id="account" hidden>
+<div class="row">
+<strong id="username"></strong>
+<button class="secondary" id="logout">Sair</button>
+</div>
+</section>
+
+<section class="card">
+<div id="message">Conectando...</div>
+</section>
+
+<div id="panel" hidden>
+
+<section class="card">
+<div class="row">
+<h2>Controle das barracas</h2>
+<button class="secondary" id="refresh">Atualizar</button>
+</div>
+
+<div class="stats">
+<div>Livres<strong id="free">0</strong></div>
+<div>Aguardando<strong id="waiting">0</strong></div>
+<div>Ocupadas<strong id="occupied">0</strong></div>
+<div>Fechamento<strong id="closing">0</strong></div>
+</div>
+
+<div class="grid" id="barracas"></div>
+</section>
+
+<section class="card">
+<h2>Solicitações de abertura</h2>
+<div id="requests"></div>
+</section>
+
+<section class="card">
+<h2>Novos pedidos</h2>
+<div id="newOrders"></div>
+</section>
+
+<section class="card">
+<h2>Em preparação</h2>
+<div id="preparing"></div>
+</section>
+
+<section class="card">
+<h2>Histórico de atendimento</h2>
+<div id="history"></div>
+</section>
+
+</div>
+</main>
+
+<footer>É Nóis na Fita — Ambiente de testes</footer>
+
+<script>
+const banco=window.supabase.createClient(
+'https://mdlmfzvwvehromafqzyx.supabase.co',
+'sb_publishable_4uGbTfkKSSsh9tDVudTlgA_YMVdWBiz',
+{auth:{storageKey:'enois-atendente-auth'}}
+);
+
+const $=id=>document.getElementById(id);
+const show=(id,v)=>$(id).hidden=!v;
+const moeda=v=>Number(v).toLocaleString('pt-BR',{
+style:'currency',currency:'BRL'
+});
+
+let est=null,funcionario=null;
+let busy=false,refreshing=false,epoch=0;
+
+function message(t){$('message').textContent=t}
+function check(r){if(r.error)throw r.error;return r.data}
+
+function node(tag,text,cls){
+const el=document.createElement(tag);
+if(text!==undefined)el.textContent=text;
+if(cls)el.className=cls;
+return el;
+}
+
+function button(text,fn,cls){
+const el=node('button',text,cls);
+el.onclick=fn;
+return el;
+}
+
+async function action(fn){
+if(busy||refreshing)return;
+busy=true;
+try{await fn()}
+catch(e){message('Atenção: '+e.message)}
+finally{busy=false}
+}
+
+async function iniciar(){
+epoch++;
+funcionario=null;
+show('panel',false);
+
+const sessao=check(await banco.auth.getSession());
+const user=sessao.session?.user;
+
+show('login',!user);
+show('account',!!user);
+
+if(!user){
+message('Entre com a conta do atendente.');
+return;
+}
+
+$('username').textContent=user.email;
+
+est=check(await banco.from('estabelecimentos')
+.select('id').eq('slug','enois-na-fita').single());
+
+const f=check(await banco.from('funcionarios')
+.select('nome,perfil')
+.eq('auth_id',user.id)
+.eq('estabelecimento_id',est.id)
+.eq('ativo',true)
+.maybeSingle());
+
+if(!f||!['atendente','administrador'].includes(f.perfil)){
+message('Esta conta não tem permissão para atendimento.');
+return;
+}
+
+funcionario=f;
+$('username').textContent=f.nome+' — '+f.perfil;
+show('panel',true);
+await atualizar();
+}
+
+async function rpc(nome,parametros){
+check(await banco.rpc(nome,parametros));
+await atualizar();
+}
+
+async function atualizar(){
+if(!funcionario||refreshing)return;
+refreshing=true;
+const atual=epoch;
+
+try{
+
+const barracas=check(await banco.from('barracas')
+.select('id,numero,ativo')
+.eq('estabelecimento_id',est.id)
+.eq('ativo',true)
+.order('numero'));
+
+const comandas=check(await banco.from('comandas')
+.select('id,barraca_id,status')
+.in('barraca_id',barracas.map(b=>b.id))
+.in('status',['aguardando','aberta','fechamento']));
+
+if(atual!==epoch)return;
+
+const mapa=new Map(comandas.map(c=>[c.barraca_id,c]));
+const numeros=new Map(barracas.map(b=>[b.id,b.numero]));
+
+$('barracas').replaceChildren();
+$('requests').replaceChildren();
+
+let livres=0,aguardando=0,ocupadas=0,fechamento=0;
+
+for(const b of barracas){
+
+const c=mapa.get(b.id);
+const status=c?.status||'livre';
+
+const labels={
+livre:'✓ Livre',
+aguardando:'◷ Aguardando',
+aberta:'● Ocupada',
+fechamento:'$ Fechamento'
+};
+
+const box=node('div',undefined,'barraca '+status);
+box.append(
+node('strong',String(b.numero).padStart(2,'0')),
+node('small',labels[status])
+);
+$('barracas').append(box);
+
+if(status==='livre')livres++;
+if(status==='aguardando')aguardando++;
+if(status==='aberta')ocupadas++;
+if(status==='fechamento')fechamento++;
+
+if(status==='aguardando'){
+
+const linha=node('div',undefined,'item');
+
+linha.append(
+node('h3','Barraca '+b.numero),
+node('p','Cliente aguardando autorização.')
+);
+
+linha.append(
+button('✓ Autorizar',()=>action(async()=>{
+if(!confirm('Confirma a presença do cliente na barraca '+b.numero+'?'))return;
+await rpc('liberar_barraca',{
+p_comanda:c.id,p_aprovar:true
+});
+})),
+button('✕ Recusar',()=>action(async()=>{
+if(!confirm('Recusar esta solicitação?'))return;
+await rpc('liberar_barraca',{
+p_comanda:c.id,p_aprovar:false
+});
+}),'danger')
+);
+
+$('requests').append(linha);
+}
+}
+
+$('free').textContent=livres;
+$('waiting').textContent=aguardando;
+$('occupied').textContent=ocupadas;
+$('closing').textContent=fechamento;
+
+if(!aguardando)
+$('requests').append(node('p','Nenhuma solicitação.'));
+
+let pedidos=[];
+
+if(comandas.length){
+pedidos=check(await banco.from('pedidos')
+.select('id,comanda_id,criado_em,itens_pedido(*)')
+.in('comanda_id',comandas.map(c=>c.id))
+.order('criado_em',{ascending:true}));
+}
+
+if(atual!==epoch)return;
+
+$('newOrders').replaceChildren();
+$('preparing').replaceChildren();
+$('history').replaceChildren();
+
+const mapaComandas=new Map(comandas.map(c=>[c.id,c]));
+
+for(const pedido of pedidos){
+
+const c=mapaComandas.get(pedido.comanda_id);
+const numero=numeros.get(c?.barraca_id);
+
+for(const i of pedido.itens_pedido||[]){
+
+const linha=node('div',undefined,'item');
+
+linha.append(
+node('h3','Barraca '+numero+' — '+i.nome_produto),
+node('p','Quantidade: '+i.quantidade+' | '+moeda(i.preco_unitario)+' / un.'),
+node('small',new Date(pedido.criado_em).toLocaleString('pt-BR'))
+);
+
+if(i.observacao)
+linha.append(node('p','Observação: '+i.observacao));
+
+if(i.status==='pendente'){
+
+const controles=node('div');
+
+controles.append(
+button('✓ Aceitar',()=>action(async()=>{
+await rpc('responder_item',{
+p_item:i.id,p_aceitar:true,p_motivo:null
+});
+})),
+button('✕ Recusar',()=>action(async()=>{
+const motivo=prompt('Informe o motivo da recusa:');
+if(!motivo?.trim())return;
+await rpc('responder_item',{
+p_item:i.id,p_aceitar:false,p_motivo:motivo.trim()
+});
+}),'danger')
+);
+
+linha.append(controles);
+$('newOrders').append(linha);
+
+}else if(['preparando','parcial'].includes(i.status)){
+
+const restante=i.quantidade-i.quantidade_entregue-i.quantidade_cancelada;
+
+linha.append(
+node('p','Entregue: '+i.quantidade_entregue),
+node('p','Falta entregar: '+restante)
+);
+
+if(restante>0){
+
+linha.append(
+button('✓ Entregar restante',()=>action(async()=>{
+if(!confirm('Confirmar entrega de '+restante+' unidade(s)?'))return;
+await rpc('entregar_item',{
+p_item:i.id,p_quantidade:restante
+});
+})),
+button('Entrega parcial',()=>action(async()=>{
+const valor=prompt('Quantas unidades foram entregues?');
+if(valor===null)return;
+const q=Number(valor);
+if(!Number.isInteger(q)||q<1||q>restante){
+message('Quantidade inválida.');
+return;
+}
+await rpc('entregar_item',{
+p_item:i.id,p_quantidade:q
+});
+}),'secondary')
+);
+
+}
+
+$('preparing').append(linha);
+
+}else{
+
+const labels={
+entregue:'✓ Entregue',
+recusado:'✕ Recusado',
+cancelado:'✕ Cancelado'
+};
+
+linha.append(
+node('p',labels[i.status]||i.status),
+node('p','Entregue: '+i.quantidade_entregue+
+' | Cancelado: '+i.quantidade_cancelada)
+);
+
+if(i.motivo_recusa)
+linha.append(node('p','Motivo: '+i.motivo_recusa));
+
+$('history').append(linha);
+}
+
+}
+}
+
+for(const id of ['newOrders','preparing','history']){
+if(!$(id).children.length)
+$(id).append(node('p','Nenhum item nesta fila.'));
+}
+
+message('Atualizado às '+new Date().toLocaleTimeString('pt-BR'));
+
+}finally{refreshing=false}
+}
+
+$('loginForm').onsubmit=e=>{
+e.preventDefault();
+action(async()=>{
+check(await banco.auth.signInWithPassword({
+email:$('email').value.trim(),
+password:$('password').value
+}));
+$('password').value='';
+await iniciar();
+});
+};
+
+$('logout').onclick=()=>action(async()=>{
+check(await banco.auth.signOut());
+await iniciar();
+});
+
+$('refresh').onclick=()=>action(atualizar);
+
+setInterval(()=>{
+if(funcionario&&!busy)
+atualizar().catch(e=>message(e.message));
+},5000);
+
+action(iniciar);
+</script>
+</body>
+</html>
