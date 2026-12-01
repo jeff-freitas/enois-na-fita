@@ -245,6 +245,10 @@ main{padding:10px}
 <summary><span class="sectionIcon">💳</span><span class="sectionText"><span class="sectionTitle">Caixa</span><span class="sectionCount" id="countCash">0 fechamentos</span></span><span class="newBadge" id="badgeCash" hidden>🔔 NOVO</span><span class="chevron">⌄</span></summary>
 <div class="sectionBody" id="cash"></div>
 </details>
+<details class="accordion" id="sectionFinance">
+<summary><span class="sectionIcon">💰</span><span class="sectionText"><span class="sectionTitle">Financeiro</span><span class="sectionCount" id="finStatus">🔒 Acesso restrito</span></span><span class="chevron">⌄</span></summary>
+<div class="sectionBody"><div id="finLocked"><p>Área exclusiva do proprietário.</p><button class="full" id="finOpen">🔒 Acessar financeiro</button></div>
+<div id="finPanel" hidden><div class="row"><strong>Resumo financeiro</strong><button class="secondary" id="finLock">🔒 Bloquear</button></div><label for="finPeriod">Período</label><select id="finPeriod" style="width:100%;padding:12px;font:inherit;margin:10px 0"><option value="hoje">Hoje</option><option value="ontem">Ontem</option><option value="semana">Semana</option><option value="mes">Mês</option></select><p id="finError" role="alert"></p><div id="finValues"></div><button class="full secondary" id="finRefresh">Atualizar valores</button></div></div></details>
 <details class="accordion" id="sectionHistory">
 <summary>
 <span class="sectionIcon">🕘</span>
@@ -322,8 +326,9 @@ main{padding:10px}
 <button class="full" id="cashConfirm" disabled>Confirmar pagamento</button>
 <button class="full secondary" id="cashCancel">Voltar</button>
 </dialog>
+<dialog id="finDialog"><h2>🔒 Acesso ao Financeiro</h2><form id="finForm"><label for="finPin">Senha do proprietário (4 dígitos)</label><input id="finPin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required><p id="finLoginError" role="alert"></p><button class="full" id="finSubmit" type="submit">Acessar financeiro</button><button class="full secondary" id="finCancel" type="button">Voltar</button></form></dialog>
 <footer>
-É Nóis na Fita — Atendente versão 1.4 — Ambiente de testes
+É Nóis na Fita — Atendente versão 1.5 — Ambiente de testes
 </footer>
 
 <script>
@@ -1263,6 +1268,7 @@ while(refreshing){
 await new Promise(resolve=>setTimeout(resolve,50));
 }
 
+await finClose();
 check(await banco.auth.signOut());
 
 $('exitDialog').close();
@@ -1293,7 +1299,8 @@ funcionario&&
 !$('partialDialog').open&&
 !$('exitDialog').open&&
 !$('refusalDialog').open&&
-!$('cashDialog').open
+!$('cashDialog').open&&
+!$('finDialog').open
 ){
 
 atualizar().catch(e=>message(e.message));
@@ -1301,6 +1308,49 @@ atualizar().catch(e=>message(e.message));
 }
 
 },5000);
+
+
+let finToken=null,finTimer=null,finGeneration=0,finLoading=false,finSigning=false;
+function finClear(){
+ const token=finToken;finToken=null;finGeneration++;clearTimeout(finTimer);
+ show('finPanel',false);show('finLocked',true);$('finValues').replaceChildren();$('finError').textContent='';$('finStatus').textContent='🔒 Acesso restrito';
+ return token;
+}
+async function finClose(){const token=finClear();if(token){try{check(await banco.rpc('financeiro_sair',{p_token:token}));}catch(e){message('Financeiro bloqueado neste dispositivo. Sessão expira em até 5 minutos.');}}}
+async function finLoad(){
+ if(!finToken||finLoading)return;
+ finLoading=true;const generation=finGeneration;const token=finToken;
+ $('finValues').replaceChildren();$('finError').textContent='Carregando...';$('finPeriod').disabled=true;$('finRefresh').disabled=true;
+ try{
+ const d=check(await banco.rpc('financeiro_resumo',{p_estabelecimento:est.id,p_token:token,p_periodo:$('finPeriod').value}));
+ if(generation!==finGeneration)return;
+ $('finError').textContent='';
+ const total=node('div',undefined,'card');total.style.background='#245b36';total.style.color='white';total.append(node('p','Total recebido'),node('h2',moeda(d.total)));$('finValues').append(total);
+ for(const [label,key] of [['Pix','pix'],['Dinheiro','dinheiro'],['Cartão de crédito','credito'],['Cartão de débito','debito'],['Contas finalizadas','contas'],['Ticket médio','ticket_medio']]){
+ const line=node('div',undefined,'row item');line.append(node('span',label),node('strong',key==='contas'?String(d[key]):moeda(d[key])));$('finValues').append(line);}
+ }catch(e){if(generation===finGeneration){await finClose();message('Financeiro: '+e.message);}}
+ finally{finLoading=false;$('finPeriod').disabled=false;$('finRefresh').disabled=false;}
+}
+$('finOpen').onclick=()=>{if(!funcionario||busy||finSigning||finLoading)return;$('finPin').value='';$('finLoginError').textContent='';$('finDialog').showModal();};
+$('finCancel').onclick=()=>{if(!finSigning)$('finDialog').close();};
+$('finDialog').addEventListener('cancel',e=>{if(finSigning)e.preventDefault();});
+$('finDialog').addEventListener('close',()=>{$('finPin').value='';});
+$('finForm').onsubmit=async e=>{
+ e.preventDefault();if(finSigning||busy||!funcionario)return;
+ finSigning=true;busy=true;$('finSubmit').disabled=true;$('finCancel').disabled=true;$('finLoginError').textContent='Validando...';
+ const senha=$('finPin').value;$('finPin').value='';
+ try{
+ const r=check(await banco.rpc('financeiro_entrar',{p_estabelecimento:est.id,p_senha:senha}));
+ if(!r.ok){$('finLoginError').textContent=r.mensagem;return;}
+ finToken=r.token;finGeneration++;$('finDialog').close();show('finLocked',false);show('finPanel',true);$('finStatus').textContent='🔓 Liberado por até 5 minutos';$('finPeriod').value='hoje';
+ finTimer=setTimeout(()=>{finClose();},Math.max(0,Math.min(300,Number(r.validade_segundos)||300)-2)*1000);
+ await finLoad();
+ }catch(e){$('finLoginError').textContent=e.message;}
+ finally{finSigning=false;busy=false;$('finSubmit').disabled=false;$('finCancel').disabled=false;}
+};
+$('finLock').onclick=finClose;$('finPeriod').onchange=finLoad;$('finRefresh').onclick=finLoad;
+$('sectionFinance').addEventListener('toggle',()=>{if(!$('sectionFinance').open&&finToken)finClose();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&finToken)finClose();});
 
 action(iniciar);
 
