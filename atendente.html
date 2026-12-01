@@ -6,7 +6,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>É Nóis na Fita - Atendimento</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f4f5ef;color:#222;font-family:Arial,sans-serif}
@@ -40,8 +39,6 @@ small{font-size:12px}
 #message{overflow-wrap:anywhere}
 footer{text-align:center;padding:20px;color:#666;font-size:12px}
 
-/* ABAS EXPANSIVEIS */
-
 .accordion{
 background:white;
 border:2px solid #e0e3df;
@@ -50,11 +47,7 @@ margin-bottom:12px;
 overflow:hidden;
 box-shadow:0 2px 6px #0001;
 }
-
-.accordion.has-new{
-border-color:#b77800;
-}
-
+.accordion.has-new{border-color:#b77800}
 .accordion summary{
 display:flex;
 align-items:center;
@@ -65,34 +58,11 @@ list-style:none;
 min-height:82px;
 user-select:none;
 }
-
-.accordion summary::-webkit-details-marker{
-display:none;
-}
-
-.sectionIcon{
-font-size:25px;
-flex-shrink:0;
-}
-
-.sectionText{
-flex:1;
-min-width:0;
-}
-
-.sectionTitle{
-font-size:17px;
-font-weight:bold;
-display:block;
-}
-
-.sectionCount{
-font-size:13px;
-color:#555;
-display:block;
-margin-top:6px;
-}
-
+.accordion summary::-webkit-details-marker{display:none}
+.sectionIcon{font-size:25px;flex-shrink:0}
+.sectionText{flex:1;min-width:0}
+.sectionTitle{font-size:17px;font-weight:bold;display:block}
+.sectionCount{font-size:13px;color:#555;display:block;margin-top:6px}
 .newBadge{
 background:#ffe39a;
 color:#513400;
@@ -103,35 +73,11 @@ font-weight:bold;
 padding:6px;
 white-space:nowrap;
 }
-
-.chevron{
-font-size:22px;
-font-weight:bold;
-color:#555;
-transition:transform .15s;
-}
-
-.accordion[open] .chevron{
-transform:rotate(180deg);
-}
-
-.sectionBody{
-border-top:1px solid #ddd;
-padding:15px;
-}
-
-.accountCard{
-margin-top:24px;
-}
-
-.accountLabel{
-display:block;
-color:#666;
-font-size:12px;
-margin-top:5px;
-}
-
-/* JANELAS DE CONFIRMACAO */
+.chevron{font-size:22px;font-weight:bold;color:#555;transition:transform .15s}
+.accordion[open] .chevron{transform:rotate(180deg)}
+.sectionBody{border-top:1px solid #ddd;padding:15px}
+.accountCard{margin-top:24px}
+.accountLabel{display:block;color:#666;font-size:12px;margin-top:5px}
 
 dialog{
 border:0;
@@ -145,12 +91,7 @@ box-shadow:0 10px 40px #0004;
 color:#222;
 background:white;
 }
-
-dialog::backdrop{
-background:#0009;
-}
-
-/* ENTREGA PARCIAL */
+dialog::backdrop{background:#0009}
 
 .partialUnit{
 display:flex;
@@ -162,24 +103,9 @@ border-radius:10px;
 padding:12px;
 margin:8px 0;
 }
-
-.partialUnit.marked{
-background:#e7f2e7;
-border-color:#245b36;
-}
-
-.partialUnit button{
-min-width:85px;
-min-height:48px;
-font-weight:bold;
-}
-
-.unitStatus{
-display:block;
-font-size:13px;
-margin-top:5px;
-}
-
+.partialUnit.marked{background:#e7f2e7;border-color:#245b36}
+.partialUnit button{min-width:85px;min-height:48px;font-weight:bold}
+.unitStatus{display:block;font-size:13px;margin-top:5px}
 .partialSummary{
 background:#f0f2f5;
 border-radius:10px;
@@ -188,7 +114,30 @@ margin:15px 0;
 line-height:1.8;
 }
 
-#partialError,#exitError{
+/* RECUSA SEM DIGITACAO */
+
+.reasonOption{
+display:flex;
+align-items:center;
+gap:12px;
+width:100%;
+min-height:65px;
+padding:16px;
+margin:8px 0;
+background:white;
+color:#222;
+border:2px solid #ccc;
+border-radius:10px;
+text-align:left;
+font-weight:bold;
+}
+.reasonOption.selected{
+background:#e7edf7;
+border-color:#344563;
+}
+.reasonSymbol{font-size:24px;flex-shrink:0}
+.reasonText{flex:1}
+#partialError,#exitError,#refusalError{
 color:#a62b25;
 font-weight:bold;
 overflow-wrap:anywhere;
@@ -201,7 +150,6 @@ main{padding:10px}
 .accordion summary{gap:8px;padding:15px 10px}
 .stats{font-size:12px}
 }
-
 </style>
 </head>
 
@@ -229,195 +177,137 @@ main{padding:10px}
 
 <div id="panel" hidden>
 
-<!-- CONTROLE DAS BARRACAS -->
-
 <details class="accordion" id="sectionBarracas">
-
 <summary>
 <span class="sectionIcon">⛱️</span>
-
 <span class="sectionText">
 <span class="sectionTitle">Controle das barracas</span>
 <span class="sectionCount" id="countBarracas">Carregando...</span>
 </span>
-
 <span class="newBadge" id="badgeBarracas" hidden>🔔 NOVO</span>
 <span class="chevron">⌄</span>
 </summary>
 
 <div class="sectionBody">
-
 <div class="row">
 <strong>Situação das barracas</strong>
 <button class="secondary" id="refresh">Atualizar</button>
 </div>
-
 <div class="stats">
 <div>Livres<strong id="free">0</strong></div>
 <div>Aguardando<strong id="waiting">0</strong></div>
 <div>Ocupadas<strong id="occupied">0</strong></div>
 <div>Fechamento<strong id="closing">0</strong></div>
 </div>
-
 <div class="grid" id="barracas"></div>
-
 </div>
 </details>
 
-<!-- SOLICITACOES -->
-
 <details class="accordion" id="sectionRequests">
-
 <summary>
 <span class="sectionIcon">👤</span>
-
 <span class="sectionText">
 <span class="sectionTitle">Solicitações de abertura</span>
 <span class="sectionCount" id="countRequests">0 solicitações</span>
 </span>
-
 <span class="newBadge" id="badgeRequests" hidden>🔔 NOVO</span>
 <span class="chevron">⌄</span>
 </summary>
-
 <div class="sectionBody" id="requests"></div>
-
 </details>
 
-<!-- NOVOS PEDIDOS -->
-
 <details class="accordion" id="sectionOrders">
-
 <summary>
 <span class="sectionIcon">📋</span>
-
 <span class="sectionText">
 <span class="sectionTitle">Novos pedidos</span>
 <span class="sectionCount" id="countOrders">0 itens aguardando</span>
 </span>
-
 <span class="newBadge" id="badgeOrders" hidden>🔔 NOVO</span>
 <span class="chevron">⌄</span>
 </summary>
-
 <div class="sectionBody" id="newOrders"></div>
-
 </details>
 
-<!-- EM PREPARACAO -->
-
 <details class="accordion" id="sectionPreparing">
-
 <summary>
 <span class="sectionIcon">🍽️</span>
-
 <span class="sectionText">
 <span class="sectionTitle">Em preparação</span>
 <span class="sectionCount" id="countPreparing">0 itens em preparação</span>
 </span>
-
 <span class="newBadge" id="badgePreparing" hidden>🔔 NOVO</span>
 <span class="chevron">⌄</span>
 </summary>
-
 <div class="sectionBody" id="preparing"></div>
-
 </details>
 
-<!-- HISTORICO -->
-
 <details class="accordion" id="sectionHistory">
-
 <summary>
 <span class="sectionIcon">🕘</span>
-
 <span class="sectionText">
 <span class="sectionTitle">Histórico de atendimento</span>
 <span class="sectionCount" id="countHistory">0 registros</span>
 </span>
-
 <span class="newBadge" id="badgeHistory" hidden>🔔 NOVO</span>
 <span class="chevron">⌄</span>
 </summary>
-
 <div class="sectionBody" id="history"></div>
-
 </details>
 
 </div>
 
-<!-- IDENTIFICACAO NO FINAL -->
-
 <section class="card accountCard" id="account" hidden>
-
 <div class="row">
-
 <div>
 <strong id="username"></strong>
 <span class="accountLabel">✓ Sessão conectada</span>
 </div>
-
 <button class="secondary" id="logout">Sair</button>
-
 </div>
-
 </section>
 
 </main>
 
-<!-- CONFIRMACAO DE SAIDA -->
-
 <dialog id="exitDialog">
-
 <h2>Realmente deseja sair?</h2>
-
 <p>Deseja encerrar sua sessão de atendimento?</p>
-
 <p id="exitError" role="alert"></p>
-
-<button class="full danger" id="exitConfirm">
-Sim, sair
-</button>
-
-<button class="full secondary" id="exitCancel">
-Não, continuar atendendo
-</button>
-
+<button class="full danger" id="exitConfirm">Sim, sair</button>
+<button class="full secondary" id="exitCancel">Não, continuar atendendo</button>
 </dialog>
 
-<!-- ENTREGA PARCIAL -->
-
 <dialog id="partialDialog">
-
 <h2>Entrega parcial</h2>
-
 <h3 id="partialTitle"></h3>
-
 <p>Marque OK nas unidades entregues.</p>
-
 <div id="partialUnits"></div>
-
 <div class="partialSummary">
 <div id="partialTotal"></div>
 <div id="partialDelivered"></div>
 <div id="partialSelected"></div>
 <div id="partialRemaining"></div>
 </div>
-
 <p id="partialError" role="alert"></p>
+<button class="full" id="partialConfirm" disabled>Confirmar entrega</button>
+<button class="full secondary" id="partialCancel">Voltar</button>
+</dialog>
 
-<button class="full" id="partialConfirm" disabled>
-Confirmar entrega
-</button>
+<!-- NOVA JANELA DE RECUSA -->
 
-<button class="full secondary" id="partialCancel">
-Voltar
-</button>
-
+<dialog id="refusalDialog">
+<h2>Recusar pedido</h2>
+<h3 id="refusalTitle"></h3>
+<p id="refusalQuantity"></p>
+<p><strong>Selecione o motivo da recusa:</strong></p>
+<div id="refusalOptions"></div>
+<p id="refusalError" role="alert"></p>
+<button class="full danger" id="refusalConfirm" disabled>Confirmar recusa</button>
+<button class="full secondary" id="refusalCancel">Voltar</button>
 </dialog>
 
 <footer>
-É Nóis na Fita — Atendente versão 1.2 — Ambiente de testes
+É Nóis na Fita — Atendente versão 1.3 — Ambiente de testes
 </footer>
 
 <script>
@@ -429,239 +319,285 @@ const banco=window.supabase.createClient(
 );
 
 const $=id=>document.getElementById(id);
-
 const show=(id,v)=>$(id).hidden=!v;
-
 const moeda=v=>Number(v).toLocaleString('pt-BR',{
 style:'currency',currency:'BRL'
 });
 
 let est=null,funcionario=null;
 let busy=false,refreshing=false,epoch=0;
-
 let partialSaving=false;
 let partialItem=null;
 let partialSelected=new Set();
-
 let exitSaving=false;
+let refusalSaving=false;
+let refusalItem=null;
+let refusalReason='';
 
-/* CONTROLE DE NOTIFICACOES */
+const refusalReasons=[
+'Produto sem estoque',
+'Estamos encerrando o atendimento — sem tempo para preparo',
+'Outros motivos'
+];
 
 const sections={
-barracas:{
-element:'sectionBarracas',
-badge:'badgeBarracas'
-},
-requests:{
-element:'sectionRequests',
-badge:'badgeRequests'
-},
-orders:{
-element:'sectionOrders',
-badge:'badgeOrders'
-},
-preparing:{
-element:'sectionPreparing',
-badge:'badgePreparing'
-},
-history:{
-element:'sectionHistory',
-badge:'badgeHistory'
-}
+barracas:{element:'sectionBarracas',badge:'badgeBarracas'},
+requests:{element:'sectionRequests',badge:'badgeRequests'},
+orders:{element:'sectionOrders',badge:'badgeOrders'},
+preparing:{element:'sectionPreparing',badge:'badgePreparing'},
+history:{element:'sectionHistory',badge:'badgeHistory'}
 };
 
 const snapshots={};
 
 function setNew(key,value){
-
 const s=sections[key];
-
 $(s.badge).hidden=!value;
-
 $(s.element).classList.toggle('has-new',value);
-
 }
 
 function resetNotifications(){
-
 for(const key of Object.keys(sections)){
-
 delete snapshots[key];
-
 setNew(key,false);
-
 $(sections[key].element).open=false;
-
 }
-
 }
 
 for(const key of Object.keys(sections)){
-
 const s=sections[key];
-
 $(s.element).addEventListener('toggle',()=>{
-
 if($(s.element).open){
-
 setNew(key,false);
-
 }
-
 });
-
 }
 
 function updateNotification(key,entries,initialAlert=false){
-
 const current=new Map(entries);
-
 const previous=snapshots[key];
-
 let changed=false;
 
 if(!previous){
-
 changed=initialAlert&&current.size>0;
-
 }else{
-
 for(const [id,value] of current){
-
 if(!previous.has(id)||previous.get(id)!==value){
-
 changed=true;
-
 break;
-
 }
-
 }
-
 if(key==='barracas'&&previous.size!==current.size){
-
 changed=true;
-
 }
-
 }
 
 snapshots[key]=current;
 
 if($(sections[key].element).open){
-
 setNew(key,false);
-
 }else if(changed){
-
 setNew(key,true);
-
 }
-
 }
-
-/* FUNCOES GERAIS */
 
 function message(t){
-
 $('message').textContent=t;
-
 }
 
 function check(r){
-
 if(r.error)throw r.error;
-
 return r.data;
-
 }
 
 function node(tag,text,cls){
-
 const el=document.createElement(tag);
-
 if(text!==undefined)el.textContent=text;
-
 if(cls)el.className=cls;
-
 return el;
-
 }
 
 function button(text,fn,cls){
-
 const el=node('button',text,cls);
-
 el.onclick=fn;
-
 return el;
-
 }
 
 async function action(fn){
-
 if(busy)return;
+busy=true;
+try{
+while(refreshing){
+await new Promise(resolve=>setTimeout(resolve,50));
+}
+await fn();
+}catch(e){
+message('Atenção: '+e.message);
+}finally{
+busy=false;
+}
+}
+
+/* RECUSA SIMPLIFICADA */
+
+function openRefusal(i,numero){
+if(busy||refusalSaving)return;
+
+refusalItem={
+id:i.id,
+nome:i.nome_produto,
+quantidade:i.quantidade
+};
+
+refusalReason='';
+
+$('refusalTitle').textContent=
+'Barraca '+numero+' — '+i.nome_produto;
+
+$('refusalQuantity').textContent=
+'Quantidade: '+i.quantidade+' unidade(s)';
+
+$('refusalError').textContent='';
+
+renderRefusal();
+
+if(!$('refusalDialog').open){
+$('refusalDialog').showModal();
+}
+}
+
+function renderRefusal(){
+const painel=$('refusalOptions');
+painel.replaceChildren();
+
+for(const motivo of refusalReasons){
+const selected=refusalReason===motivo;
+
+const opcao=button('',()=>{
+if(refusalSaving)return;
+refusalReason=motivo;
+renderRefusal();
+},'reasonOption'+(selected?' selected':''));
+
+opcao.append(
+node('span',selected?'✓':'○','reasonSymbol'),
+node('span',motivo,'reasonText')
+);
+
+opcao.disabled=refusalSaving;
+opcao.setAttribute('aria-pressed',String(selected));
+painel.append(opcao);
+}
+
+$('refusalConfirm').disabled=
+!refusalReason||refusalSaving;
+
+$('refusalConfirm').textContent=
+refusalSaving?'Confirmando...':'Confirmar recusa';
+
+$('refusalCancel').disabled=refusalSaving;
+}
+
+$('refusalCancel').onclick=()=>{
+if(!refusalSaving){
+$('refusalDialog').close();
+}
+};
+
+$('refusalDialog').addEventListener('cancel',e=>{
+if(refusalSaving)e.preventDefault();
+});
+
+$('refusalDialog').addEventListener('close',()=>{
+if(!refusalSaving){
+refusalItem=null;
+refusalReason='';
+}
+});
+
+$('refusalConfirm').onclick=async()=>{
+
+if(
+busy||
+refusalSaving||
+!refusalItem||
+!refusalReasons.includes(refusalReason)
+)return;
 
 busy=true;
+refusalSaving=true;
+$('refusalError').textContent='';
+renderRefusal();
 
 try{
 
 while(refreshing){
-
 await new Promise(resolve=>setTimeout(resolve,50));
-
 }
 
-await fn();
+const atual=check(
+await banco.from('itens_pedido')
+.select('id,status')
+.eq('id',refusalItem.id)
+.single()
+);
+
+if(atual.status!=='pendente'){
+throw new Error(
+'Este pedido já foi atualizado. Volte e consulte os novos pedidos.'
+);
+}
+
+check(await banco.rpc('responder_item',{
+p_item:refusalItem.id,
+p_aceitar:false,
+p_motivo:refusalReason
+}));
+
+$('refusalDialog').close();
+refusalItem=null;
+refusalReason='';
+
+try{
+await atualizar();
+}catch(e){
+message('Recusa registrada. Atualize o painel: '+e.message);
+}
 
 }catch(e){
-
+$('refusalError').textContent=e.message;
 message('Atenção: '+e.message);
-
 }finally{
-
+refusalSaving=false;
 busy=false;
-
+renderRefusal();
 }
-
-}
+};
 
 /* ENTREGA PARCIAL */
 
 function openPartial(i,numero){
-
 if(busy||partialSaving)return;
 
 const entregue=Number(i.quantidade_entregue);
-
 const cancelado=Number(i.quantidade_cancelada);
-
 const quantidade=Number(i.quantidade);
-
 const restante=quantidade-entregue-cancelado;
 
 if(restante<=0)return;
 
 partialItem={
-
 id:i.id,
-
 nome:i.nome_produto,
-
 quantidade,
-
 entregue,
-
 cancelado,
-
 restante
-
 };
 
 partialSelected.clear();
 
 $('partialTitle').textContent=
-
 'Barraca '+numero+' — '+i.nome_produto;
 
 $('partialError').textContent='';
@@ -669,279 +605,165 @@ $('partialError').textContent='';
 renderPartial();
 
 if(!$('partialDialog').open){
-
 $('partialDialog').showModal();
-
 }
-
 }
 
 function renderPartial(){
-
 if(!partialItem)return;
 
 const painel=$('partialUnits');
-
 painel.replaceChildren();
 
 for(let n=1;n<=partialItem.quantidade;n++){
 
 const entregue=n<=partialItem.entregue;
-
-const cancelado=
-
-n>partialItem.quantidade-partialItem.cancelado;
-
+const cancelado=n>partialItem.quantidade-partialItem.cancelado;
 const marcado=partialSelected.has(n);
 
 const linha=node(
-
 'div',
-
 undefined,
-
 'partialUnit'+(entregue||marcado?' marked':'')
-
 );
 
 const info=node('div');
 
 info.append(
-
+node('strong',partialItem.nome+' — Unidade '+n),
 node(
-
-'strong',
-
-partialItem.nome+' — Unidade '+n
-
-),
-
-node(
-
 'span',
-
 entregue?'Já entregue':
-
 cancelado?'Cancelada':
-
 marcado?'Selecionada para entrega':
-
 'Aguardando entrega',
-
 'unitStatus'
-
 )
-
 );
 
 const ok=button(
-
 entregue?'✓ OK':
-
 cancelado?'Cancelada':
-
 marcado?'✓ OK':'OK',
-
 ()=>{
-
 if(partialSaving||entregue||cancelado)return;
-
 if(partialSelected.has(n)){
-
 partialSelected.delete(n);
-
 }else{
-
 partialSelected.add(n);
-
 }
-
 renderPartial();
-
 },
-
 entregue||marcado?'':'secondary'
-
 );
 
 ok.disabled=entregue||cancelado||partialSaving;
-
-ok.setAttribute(
-
-'aria-pressed',
-
-String(entregue||marcado)
-
-);
+ok.setAttribute('aria-pressed',String(entregue||marcado));
 
 linha.append(info,ok);
-
 painel.append(linha);
-
 }
 
 const selecionadas=partialSelected.size;
 
 $('partialTotal').textContent=
-
 'Quantidade solicitada: '+partialItem.quantidade;
 
 $('partialDelivered').textContent=
-
 'Já entregues: '+partialItem.entregue;
 
 $('partialSelected').textContent=
-
 'Selecionadas agora: '+selecionadas;
 
 $('partialRemaining').textContent=
-
 'Restarão: '+(partialItem.restante-selecionadas);
 
 $('partialConfirm').textContent=
-
-partialSaving?
-
-'Confirmando...':
-
+partialSaving?'Confirmando...':
 'Confirmar entrega ('+selecionadas+')';
 
 $('partialConfirm').disabled=
-
 selecionadas===0||partialSaving;
 
 $('partialCancel').disabled=partialSaving;
-
 }
 
 $('partialCancel').onclick=()=>{
-
 if(!partialSaving){
-
 $('partialDialog').close();
-
 }
-
 };
 
 $('partialDialog').addEventListener('cancel',e=>{
-
 if(partialSaving)e.preventDefault();
-
 });
 
 $('partialDialog').addEventListener('close',()=>{
-
 if(!partialSaving){
-
 partialSelected.clear();
-
 partialItem=null;
-
 }
-
 });
 
 $('partialConfirm').onclick=async()=>{
 
 if(busy||partialSaving||
-
 !partialItem||!partialSelected.size)return;
 
 partialSaving=true;
-
 busy=true;
-
 $('partialError').textContent='';
-
 renderPartial();
 
 try{
 
 while(refreshing){
-
 await new Promise(resolve=>setTimeout(resolve,50));
-
 }
 
 const atual=check(
-
 await banco.from('itens_pedido')
-
-.select(
-
-'id,status,quantidade,quantidade_entregue,quantidade_cancelada'
-
-)
-
+.select('id,status,quantidade,quantidade_entregue,quantidade_cancelada')
 .eq('id',partialItem.id)
-
 .single()
-
 );
 
 if(
-
 !['preparando','parcial'].includes(atual.status)||
-
 Number(atual.quantidade)!==partialItem.quantidade||
-
 Number(atual.quantidade_entregue)!==partialItem.entregue||
-
 Number(atual.quantidade_cancelada)!==partialItem.cancelado
-
 ){
-
 throw new Error(
-
 'Este item foi atualizado. Volte e abra novamente a entrega parcial.'
-
 );
-
 }
 
 const q=partialSelected.size;
 
 check(await banco.rpc('entregar_item',{
-
 p_item:partialItem.id,
-
 p_quantidade:q
-
 }));
 
 $('partialDialog').close();
-
 partialSelected.clear();
-
 partialItem=null;
 
 try{
-
 await atualizar();
-
 }catch(e){
-
 message('Entrega registrada. Atualize o painel: '+e.message);
-
 }
 
 }catch(e){
-
 $('partialError').textContent=e.message;
-
 message('Atenção: '+e.message);
-
 }finally{
-
 partialSaving=false;
-
 busy=false;
-
 renderPartial();
-
 }
-
 };
 
 /* LOGIN E SESSAO */
@@ -949,57 +771,38 @@ renderPartial();
 async function iniciar(){
 
 epoch++;
-
 funcionario=null;
-
 resetNotifications();
-
 show('panel',false);
 
 const sessao=check(await banco.auth.getSession());
-
 const user=sessao.session?.user;
 
 show('login',!user);
-
 show('account',!!user);
 
 if(!user){
-
 message('Entre com a conta do atendente.');
-
 return;
-
 }
 
 $('username').textContent=user.email;
 
 est=check(await banco.from('estabelecimentos')
-
 .select('id')
-
 .eq('slug','enois-na-fita')
-
 .single());
 
 const f=check(await banco.from('funcionarios')
-
 .select('nome,perfil')
-
 .eq('auth_id',user.id)
-
 .eq('estabelecimento_id',est.id)
-
 .eq('ativo',true)
-
 .maybeSingle());
 
 if(!f||!['atendente','administrador'].includes(f.perfil)){
-
 message('Esta conta não tem permissão para atendimento.');
-
 return;
-
 }
 
 funcionario=f;
@@ -1009,15 +812,11 @@ $('username').textContent=f.nome+' — '+f.perfil;
 show('panel',true);
 
 await atualizar();
-
 }
 
 async function rpc(nome,parametros){
-
 check(await banco.rpc(nome,parametros));
-
 await atualizar();
-
 }
 
 /* ATUALIZACAO DO PAINEL */
@@ -1027,91 +826,64 @@ async function atualizar(){
 if(!funcionario||refreshing)return;
 
 refreshing=true;
-
 const atual=epoch;
 
 try{
 
 const barracas=check(await banco.from('barracas')
-
 .select('id,numero,ativo')
-
 .eq('estabelecimento_id',est.id)
-
 .eq('ativo',true)
-
 .order('numero'));
 
 const comandas=barracas.length?
-
 check(await banco.from('comandas')
-
 .select('id,barraca_id,status')
-
 .in('barraca_id',barracas.map(b=>b.id))
-
 .in('status',['aguardando','aberta','fechamento'])):[];
 
 if(atual!==epoch)return;
 
 const mapa=new Map(comandas.map(c=>[c.barraca_id,c]));
-
 const numeros=new Map(barracas.map(b=>[b.id,b.numero]));
 
 $('barracas').replaceChildren();
-
 $('requests').replaceChildren();
 
 let livres=0,aguardando=0,ocupadas=0,fechamento=0;
 
 const barracasSnapshot=[];
-
 const requestsSnapshot=[];
 
 for(const b of barracas){
 
 const c=mapa.get(b.id);
-
 const status=c?.status||'livre';
 
 barracasSnapshot.push([
-
 b.id,
-
 status+'|'+(c?.id||'')
-
 ]);
 
 const labels={
-
 livre:'✓ Livre',
-
 aguardando:'◷ Aguardando',
-
 aberta:'● Ocupada',
-
 fechamento:'$ Fechamento'
-
 };
 
 const box=node('div',undefined,'barraca '+status);
 
 box.append(
-
 node('strong',String(b.numero).padStart(2,'0')),
-
 node('small',labels[status])
-
 );
 
 $('barracas').append(box);
 
 if(status==='livre')livres++;
-
 if(status==='aguardando')aguardando++;
-
 if(status==='aberta')ocupadas++;
-
 if(status==='fechamento')fechamento++;
 
 if(status==='aguardando'){
@@ -1121,25 +893,18 @@ requestsSnapshot.push([c.id,status]);
 const linha=node('div',undefined,'item');
 
 linha.append(
-
 node('h3','Barraca '+b.numero),
-
 node('p','Cliente aguardando autorização.')
-
 );
 
 linha.append(
-
 button('✓ Autorizar',()=>action(async()=>{
 
 if(!confirm('Confirma a presença do cliente na barraca '+b.numero+'?'))return;
 
 await rpc('liberar_barraca',{
-
 p_comanda:c.id,
-
 p_aprovar:true
-
 });
 
 })),
@@ -1149,53 +914,36 @@ button('✕ Recusar',()=>action(async()=>{
 if(!confirm('Recusar esta solicitação?'))return;
 
 await rpc('liberar_barraca',{
-
 p_comanda:c.id,
-
 p_aprovar:false
-
 });
 
 }),'danger')
-
 );
 
 $('requests').append(linha);
-
 }
-
 }
 
 $('free').textContent=livres;
-
 $('waiting').textContent=aguardando;
-
 $('occupied').textContent=ocupadas;
-
 $('closing').textContent=fechamento;
 
 $('countBarracas').textContent=
-
 livres+' livres · '+
-
 ocupadas+' ocupadas · '+
-
 aguardando+' aguardando · '+
-
 fechamento+' fechamento';
 
 $('countRequests').textContent=
-
 aguardando+' aguardando autorização';
 
 updateNotification('barracas',barracasSnapshot);
-
 updateNotification('requests',requestsSnapshot,true);
 
 if(!aguardando){
-
 $('requests').append(node('p','Nenhuma solicitação.'));
-
 }
 
 let pedidos=[];
@@ -1203,11 +951,8 @@ let pedidos=[];
 if(comandas.length){
 
 pedidos=check(await banco.from('pedidos')
-
 .select('id,comanda_id,criado_em,itens_pedido(*)')
-
 .in('comanda_id',comandas.map(c=>c.id))
-
 .order('criado_em',{ascending:true}));
 
 }
@@ -1215,31 +960,23 @@ pedidos=check(await banco.from('pedidos')
 if(atual!==epoch)return;
 
 $('newOrders').replaceChildren();
-
 $('preparing').replaceChildren();
-
 $('history').replaceChildren();
 
 const mapaComandas=new Map(comandas.map(c=>[c.id,c]));
 
 let totalNovos=0;
-
 let totalPreparando=0;
-
 let unidadesPreparando=0;
-
 let totalHistorico=0;
 
 const ordersSnapshot=[];
-
 const preparingSnapshot=[];
-
 const historySnapshot=[];
 
 for(const pedido of pedidos){
 
 const c=mapaComandas.get(pedido.comanda_id);
-
 const numero=numeros.get(c?.barraca_id);
 
 for(const i of pedido.itens_pedido||[]){
@@ -1247,35 +984,22 @@ for(const i of pedido.itens_pedido||[]){
 const linha=node('div',undefined,'item');
 
 const assinatura=JSON.stringify([
-
 i.status,
-
 i.quantidade,
-
 i.quantidade_entregue,
-
 i.quantidade_cancelada,
-
 i.motivo_recusa,
-
 i.observacao
-
 ]);
 
 linha.append(
-
 node('h3','Barraca '+numero+' — '+i.nome_produto),
-
 node('p','Quantidade: '+i.quantidade+' | '+moeda(i.preco_unitario)+' / un.'),
-
 node('small',new Date(pedido.criado_em).toLocaleString('pt-BR'))
-
 );
 
 if(i.observacao){
-
 linha.append(node('p','Observação: '+i.observacao));
-
 }
 
 if(i.status==='pendente'){
@@ -1291,39 +1015,20 @@ controles.append(
 button('✓ Aceitar',()=>action(async()=>{
 
 await rpc('responder_item',{
-
 p_item:i.id,
-
 p_aceitar:true,
-
 p_motivo:null
-
 });
 
 })),
 
-button('✕ Recusar',()=>action(async()=>{
-
-const motivo=prompt('Informe o motivo da recusa:');
-
-if(!motivo?.trim())return;
-
-await rpc('responder_item',{
-
-p_item:i.id,
-
-p_aceitar:false,
-
-p_motivo:motivo.trim()
-
-});
-
-}),'danger')
+button('✕ Recusar',()=>{
+openRefusal(i,numero);
+},'danger')
 
 );
 
 linha.append(controles);
-
 $('newOrders').append(linha);
 
 }else if(['preparando','parcial'].includes(i.status)){
@@ -1333,17 +1038,13 @@ totalPreparando++;
 preparingSnapshot.push([i.id,assinatura]);
 
 const restante=
-
 i.quantidade-i.quantidade_entregue-i.quantidade_cancelada;
 
 unidadesPreparando+=restante;
 
 linha.append(
-
 node('p','Entregue: '+i.quantidade_entregue),
-
 node('p','Falta entregar: '+restante)
-
 );
 
 if(restante>0){
@@ -1355,23 +1056,17 @@ button('✓ Entregar restante',()=>action(async()=>{
 if(!confirm('Confirmar entrega de '+restante+' unidade(s)?'))return;
 
 await rpc('entregar_item',{
-
 p_item:i.id,
-
 p_quantidade:restante
-
 });
 
 })),
 
 button('Entrega parcial',()=>{
-
 openPartial(i,numero);
-
 },'secondary')
 
 );
-
 }
 
 $('preparing').append(linha);
@@ -1383,77 +1078,52 @@ totalHistorico++;
 historySnapshot.push([i.id,assinatura]);
 
 const labels={
-
 entregue:'✓ Entregue',
-
 recusado:'✕ Recusado',
-
 cancelado:'✕ Cancelado'
-
 };
 
 linha.append(
-
 node('p',labels[i.status]||i.status),
-
 node('p','Entregue: '+i.quantidade_entregue+
-
 ' | Cancelado: '+i.quantidade_cancelada)
-
 );
 
 if(i.motivo_recusa){
-
 linha.append(node('p','Motivo: '+i.motivo_recusa));
-
 }
 
 $('history').append(linha);
 
 }
-
 }
-
 }
 
 $('countOrders').textContent=
-
 totalNovos+' itens aguardando atendimento';
 
 $('countPreparing').textContent=
-
 totalPreparando+' itens · '+
-
 unidadesPreparando+' unidades a entregar';
 
 $('countHistory').textContent=
-
 totalHistorico+' registros de atendimento';
 
 updateNotification('orders',ordersSnapshot,true);
-
 updateNotification('preparing',preparingSnapshot,true);
-
 updateNotification('history',historySnapshot);
 
 for(const id of ['newOrders','preparing','history']){
-
 if(!$(id).children.length){
-
 $(id).append(node('p','Nenhum item nesta fila.'));
-
 }
-
 }
 
 message('✓ Atualizado às '+new Date().toLocaleTimeString('pt-BR'));
 
 }finally{
-
 refreshing=false;
-
 }
-
 }
 
 /* ENTRAR */
@@ -1465,11 +1135,8 @@ e.preventDefault();
 action(async()=>{
 
 check(await banco.auth.signInWithPassword({
-
 email:$('email').value.trim(),
-
 password:$('password').value
-
 }));
 
 $('password').value='';
@@ -1477,35 +1144,24 @@ $('password').value='';
 await iniciar();
 
 });
-
 };
 
 /* SAIR COM CONFIRMACAO */
 
 $('logout').onclick=()=>{
-
 if(busy||exitSaving)return;
-
 $('exitError').textContent='';
-
 $('exitDialog').showModal();
-
 };
 
 $('exitCancel').onclick=()=>{
-
 if(!exitSaving){
-
 $('exitDialog').close();
-
 }
-
 };
 
 $('exitDialog').addEventListener('cancel',e=>{
-
 if(exitSaving)e.preventDefault();
-
 });
 
 $('exitConfirm').onclick=async()=>{
@@ -1513,23 +1169,17 @@ $('exitConfirm').onclick=async()=>{
 if(busy||exitSaving)return;
 
 exitSaving=true;
-
 busy=true;
 
 $('exitConfirm').disabled=true;
-
 $('exitCancel').disabled=true;
-
 $('exitConfirm').textContent='Saindo...';
-
 $('exitError').textContent='';
 
 try{
 
 while(refreshing){
-
 await new Promise(resolve=>setTimeout(resolve,50));
-
 }
 
 check(await banco.auth.signOut());
@@ -1539,25 +1189,15 @@ $('exitDialog').close();
 await iniciar();
 
 }catch(e){
-
 $('exitError').textContent=e.message;
-
 message('Atenção: '+e.message);
-
 }finally{
-
 exitSaving=false;
-
 busy=false;
-
 $('exitConfirm').disabled=false;
-
 $('exitCancel').disabled=false;
-
 $('exitConfirm').textContent='Sim, sair';
-
 }
-
 };
 
 /* ATUALIZACAO AUTOMATICA */
@@ -1567,15 +1207,11 @@ $('refresh').onclick=()=>action(atualizar);
 setInterval(()=>{
 
 if(
-
 funcionario&&
-
 !busy&&
-
 !$('partialDialog').open&&
-
-!$('exitDialog').open
-
+!$('exitDialog').open&&
+!$('refusalDialog').open
 ){
 
 atualizar().catch(e=>message(e.message));
@@ -1587,6 +1223,5 @@ atualizar().catch(e=>message(e.message));
 action(iniciar);
 
 </script>
-
 </body>
 </html>
