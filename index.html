@@ -1,178 +1,418 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#245b36">
 <title>É Nóis na Fita</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-* { box-sizing: border-box; }
-body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background: #f5f6f0;
-    color: #222;
-}
-header {
-    background: #245b36;
-    color: white;
-    padding: 25px 15px;
-    text-align: center;
-}
-header h1 { margin: 5px; font-size: 30px; }
-header p { margin: 8px; }
-main {
-    max-width: 800px;
-    margin: auto;
-    padding: 16px;
-}
-.card {
-    background: white;
-    padding: 18px;
-    border-radius: 14px;
-    margin-bottom: 15px;
-    box-shadow: 0 2px 8px #00000012;
-}
-button {
-    background: #245b36;
-    color: white;
-    border: none;
-    border-radius: 8px;
-    padding: 14px;
-    width: 100%;
-    font-size: 16px;
-    cursor: pointer;
-}
-.produto {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 15px;
-    padding: 15px 0;
-    border-bottom: 1px solid #ddd;
-}
-.preco {
-    font-weight: bold;
-    white-space: nowrap;
-    color: #245b36;
-}
-h2 { font-size: 20px; }
-#status { line-height: 1.5; }
-footer {
-    text-align: center;
-    color: #666;
-    padding: 20px;
-    font-size: 12px;
-}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f5ef;color:#222;font-family:Arial,sans-serif}
+header{background:#245b36;color:white;text-align:center;padding:24px}
+header h1{margin:8px 0;font-size:28px}
+main{max-width:850px;margin:auto;padding:16px}
+.card{background:white;border-radius:14px;padding:18px;margin-bottom:14px;box-shadow:0 2px 8px #0001}
+button,input,select{font:inherit;border-radius:8px;padding:12px}
+input,select{width:100%;border:1px solid #aaa;margin:6px 0}
+button{border:0;background:#245b36;color:white;cursor:pointer;margin:4px 0}
+button:disabled{opacity:.45;cursor:not-allowed}
+.full{width:100%}
+.secondary{background:#344563}
+.danger{background:#a62b25}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.product{padding:12px 0;border-bottom:1px solid #ddd}
+.product strong{display:block;margin-bottom:5px}
+.price{font-weight:bold;color:#245b36}
+nav{display:flex;gap:8px;overflow:auto;padding:8px 0}
+nav button{white-space:nowrap;background:#344563}
+small{color:#555}
+h2{font-size:20px;margin-top:0}
+#message{white-space:pre-wrap;overflow-wrap:anywhere}
+#cart{border:2px solid #245b36}
+[hidden]{display:none!important}
+footer{text-align:center;padding:20px;color:#555;font-size:12px}
 </style>
 </head>
 <body>
-
 <header>
-    <p>CARRINHO</p>
-    <h1>É NÓIS NA FITA</h1>
-    <p>Seu pedido, direto da praia!</p>
+<div>CARRINHO</div>
+<h1>É NÓIS NA FITA</h1>
+<div>Seu pedido, direto da praia!</div>
 </header>
-
 <main>
-    <div class="card">
-        <h2>Cardápio digital</h2>
-        <p id="status">Conectando ao sistema...</p>
-        <button onclick="carregarCardapio()">
-            Atualizar cardápio
-        </button>
-    </div>
-    <div id="cardapio"></div>
-</main>
 
-<footer>
-    É Nóis na Fita — Versão de testes
-</footer>
+<div class="card" id="login">
+<h2>Bem-vindo!</h2>
+<p>Entre com sua conta de teste.</p>
+<form id="loginForm">
+<input id="email" type="email" placeholder="E-mail" required>
+<input id="password" type="password" placeholder="Senha" required>
+<button class="full" type="submit">Entrar</button>
+</form>
+</div>
+
+<div class="card" id="account" hidden>
+<div class="row">
+<strong id="username"></strong>
+<button class="secondary" id="logout">Sair</button>
+</div>
+</div>
+
+<div class="card" id="notice">
+<div id="message">Conectando...</div>
+</div>
+
+<div id="customer" hidden>
+<div class="card" id="choose" hidden>
+<h2>Qual é a sua barraca?</h2>
+<select id="barraca"></select>
+<button class="full" id="request">Solicitar liberação</button>
+</div>
+
+<div class="card" id="session" hidden>
+<h2 id="sessionTitle">Minha barraca</h2>
+<p id="sessionStatus"></p>
+<button class="secondary full" id="refresh">Atualizar situação</button>
+</div>
+
+<div id="menuArea" hidden>
+<div class="card">
+<h2>Cardápio</h2>
+<input id="search" placeholder="Buscar produto...">
+<nav id="categories"></nav>
+</div>
+<div id="menu"></div>
+</div>
+
+<div class="card" id="cart" hidden>
+<h2>Meu carrinho</h2>
+<div id="cartItems"></div>
+<h3 id="cartTotal"></h3>
+<button class="full" id="send">Enviar pedido</button>
+</div>
+
+<div class="card" id="orders" hidden>
+<h2>Meus pedidos</h2>
+<div id="orderItems"></div>
+<h3 id="consumption"></h3>
+<p id="pending"></p>
+<button class="full" id="close">Solicitar fechamento</button>
+</div>
+</div>
+
+<div class="card" id="staff" hidden>
+<h2>Área dos funcionários</h2>
+<p id="role"></p>
+<p>O painel operacional será disponibilizado na próxima atualização.</p>
+</div>
+
+</main>
+<footer>É Nóis na Fita — Ambiente de testes</footer>
 
 <script>
-const banco = window.supabase.createClient(
-    'https://mdlmfzvwvehromafqzyx.supabase.co',
-    'sb_publishable_4uGbTfkKSSsh9tDVudTlgA_YMVdWBiz'
+const banco=window.supabase.createClient(
+'https://mdlmfzvwvehromafqzyx.supabase.co',
+'sb_publishable_4uGbTfkKSSsh9tDVudTlgA_YMVdWBiz'
 );
-
-const moeda = new Intl.NumberFormat('pt-BR', {
-    style: 'currency',
-    currency: 'BRL'
+const $=id=>document.getElementById(id);
+const moeda=v=>Number(v).toLocaleString('pt-BR',{
+style:'currency',currency:'BRL'
 });
+const show=(id,v)=>$(id).hidden=!v;
+let user=null,cliente=null,est=null,comanda=null;
+let categorias=[],produtos=[],barracas=[];
+let categoria='',carrinho=new Map();
+let busy=false,refreshing=false,epoch=0;
 
-async function carregarCardapio() {
-    const status = document.getElementById('status');
-    const painel = document.getElementById('cardapio');
-
-    status.textContent = 'Carregando...';
-    painel.replaceChildren();
-
-    try {
-        const { data: estabelecimento, error: erroE } =
-            await banco.from('estabelecimentos')
-            .select('id')
-            .eq('slug', 'enois-na-fita')
-            .single();
-
-        if (erroE) throw erroE;
-
-        const { data: categorias, error: erroC } =
-            await banco.from('categorias')
-            .select('id,nome,ordem')
-            .eq('estabelecimento_id', estabelecimento.id)
-            .eq('ativo', true)
-            .order('ordem');
-
-        if (erroC) throw erroC;
-
-        const { data: produtos, error: erroP } =
-            await banco.from('produtos')
-            .select('id,nome,preco,categoria_id')
-            .in('categoria_id', categorias.map(c => c.id))
-            .eq('disponivel', true)
-            .order('nome');
-
-        if (erroP) throw erroP;
-
-        status.textContent =
-            '✓ Conectado! ' + produtos.length +
-            ' produtos disponíveis.';
-
-        for (const categoria of categorias) {
-            const card = document.createElement('section');
-            card.className = 'card';
-
-            const titulo = document.createElement('h2');
-            titulo.textContent = categoria.nome;
-            card.appendChild(titulo);
-
-            for (const produto of produtos.filter(
-                p => p.categoria_id === categoria.id
-            )) {
-                const linha = document.createElement('div');
-                linha.className = 'produto';
-
-                const nome = document.createElement('span');
-                nome.textContent = produto.nome;
-
-                const preco = document.createElement('span');
-                preco.className = 'preco';
-                preco.textContent = moeda.format(produto.preco);
-
-                linha.append(nome, preco);
-                card.appendChild(linha);
-            }
-
-            painel.appendChild(card);
-        }
-    } catch (erro) {
-        status.textContent = 'Erro: ' + erro.message;
-    }
+function message(t){$('message').textContent=t}
+function check(r){if(r.error)throw r.error;return r.data}
+function node(tag,text,cls){
+const el=document.createElement(tag);
+if(text!==undefined)el.textContent=text;
+if(cls)el.className=cls;
+return el;
+}
+function button(text,fn,cls){
+const el=node('button',text,cls);
+el.onclick=fn;
+return el;
+}
+async function action(fn){
+if(busy)return;
+busy=true;
+try{await fn()}
+catch(e){message('Atenção: '+e.message)}
+finally{busy=false}
 }
 
-carregarCardapio();
-</script>
+async function catalogo(){
+est=check(await banco.from('estabelecimentos')
+.select('id,nome').eq('slug','enois-na-fita').single());
 
+categorias=check(await banco.from('categorias')
+.select('*').eq('estabelecimento_id',est.id).order('ordem'));
+
+produtos=check(await banco.from('produtos')
+.select('*').in('categoria_id',categorias.map(c=>c.id))
+.eq('disponivel',true).order('nome'));
+
+$('categories').replaceChildren();
+$('categories').append(button('Todos',()=>{
+categoria='';renderMenu();
+}));
+for(const c of categorias){
+$('categories').append(button(c.nome,()=>{
+categoria=c.id;renderMenu();
+}));
+}
+renderMenu();
+}
+
+function renderMenu(){
+const painel=$('menu');
+painel.replaceChildren();
+const busca=$('search').value.toLowerCase();
+for(const c of categorias){
+if(categoria&&categoria!==c.id)continue;
+const lista=produtos.filter(p=>
+p.categoria_id===c.id&&
+p.nome.toLowerCase().includes(busca));
+if(!lista.length)continue;
+const card=node('section',undefined,'card');
+card.append(node('h2',c.nome));
+for(const p of lista){
+const linha=node('div',undefined,'row product');
+const info=node('div');
+info.append(node('strong',p.nome));
+info.append(node('span',moeda(p.preco),'price'));
+if(p.descricao)info.append(node('p',p.descricao));
+const add=button('+ Adicionar',()=>{
+if(comanda?.status!=='aberta')return;
+carrinho.set(p.id,(carrinho.get(p.id)||0)+1);
+renderCart();
+});
+linha.append(info,add);
+card.append(linha);
+}
+painel.append(card);
+}
+}
+
+function renderCart(){
+$('cartItems').replaceChildren();
+let total=0;
+for(const [id,q] of carrinho){
+const p=produtos.find(x=>x.id===id);
+if(!p)continue;
+total+=q*Number(p.preco);
+const linha=node('div',undefined,'row product');
+const controles=node('div');
+controles.append(
+button('−',()=>{
+if(q<=1)carrinho.delete(id);
+else carrinho.set(id,q-1);
+renderCart();
+},'secondary'),
+node('span',' '+q+' '),
+button('+',()=>{
+carrinho.set(id,q+1);renderCart();
+})
+);
+linha.append(node('span',p.nome),controles);
+$('cartItems').append(linha);
+}
+$('cartTotal').textContent='Total: '+moeda(total);
+show('cart',comanda?.status==='aberta'&&carrinho.size>0);
+}
+
+async function atualizar(){
+if(!cliente||refreshing)return;
+refreshing=true;
+const atual=epoch;
+try{
+const dados=check(await banco.from('comandas')
+.select('id,status,barraca_id')
+.eq('cliente_id',cliente.id)
+.in('status',['aguardando','aberta','fechamento'])
+.maybeSingle());
+
+if(atual!==epoch)return;
+if(comanda?.id!==dados?.id)carrinho.clear();
+comanda=dados;
+show('choose',!comanda);
+show('session',!!comanda);
+show('menuArea',comanda?.status==='aberta');
+show('orders',!!comanda&&comanda.status!=='aguardando');
+renderCart();
+
+if(!comanda){
+message('Selecione sua barraca para começar.');
+return;
+}
+const b=barracas.find(x=>x.id===comanda.barraca_id);
+$('sessionTitle').textContent='Barraca '+(b?.numero||'');
+const status={
+aguardando:'Aguardando autorização do atendente',
+aberta:'Liberada para pedidos',
+fechamento:'Aguardando pagamento'
+};
+$('sessionStatus').textContent=status[comanda.status];
+message(status[comanda.status]);
+$('close').disabled=comanda.status!=='aberta';
+
+if(comanda.status==='aguardando')return;
+
+const pedidos=check(await banco.from('pedidos')
+.select('id,criado_em,itens_pedido(*)')
+.eq('comanda_id',comanda.id)
+.order('criado_em',{ascending:false}));
+
+if(atual!==epoch)return;
+$('orderItems').replaceChildren();
+let total=0,pendente=0;
+const nomes={
+pendente:'Aguardando aceite',
+preparando:'Em preparação',
+parcial:'Entrega parcial',
+entregue:'Finalizado',
+recusado:'Recusado',
+cancelado:'Cancelado'
+};
+for(const pedido of pedidos){
+for(const i of pedido.itens_pedido){
+total+=i.quantidade_entregue*Number(i.preco_unitario);
+pendente+=(i.quantidade-i.quantidade_entregue-i.quantidade_cancelada)*Number(i.preco_unitario);
+const linha=node('div',undefined,'product');
+linha.append(
+node('strong',i.nome_produto),
+node('p',nomes[i.status]||i.status),
+node('small','Pedido: '+i.quantidade+
+' | Entregue: '+i.quantidade_entregue+
+' | Cancelado: '+i.quantidade_cancelada)
+);
+if(i.motivo_recusa)
+linha.append(node('p','Motivo: '+i.motivo_recusa));
+if(i.status==='pendente'){
+linha.append(button('Cancelar',()=>action(async()=>{
+const motivo=prompt('Motivo do cancelamento:');
+if(!motivo?.trim())return;
+check(await banco.rpc('cancelar_item',{
+p_item:i.id,p_motivo:motivo
+}));
+await atualizar();
+}),'danger'));
+}
+$('orderItems').append(linha);
+}
+}
+$('consumption').textContent='Consumo: '+moeda(total);
+$('pending').textContent='Produtos pendentes: '+moeda(pendente);
+}finally{refreshing=false}
+}
+
+async function iniciar(){
+epoch++;
+cliente=null;comanda=null;carrinho.clear();
+show('customer',false);show('staff',false);
+const sessao=check(await banco.auth.getSession());
+user=sessao.session?.user||null;
+show('login',!user);
+show('account',!!user);
+if(!user){message('Entre para começar.');return}
+$('username').textContent=user.email;
+await catalogo();
+
+const funcionario=check(await banco.from('funcionarios')
+.select('nome,perfil')
+.eq('auth_id',user.id)
+.eq('estabelecimento_id',est.id)
+.maybeSingle());
+
+if(funcionario){
+show('staff',true);
+$('role').textContent=funcionario.nome+' — '+funcionario.perfil;
+message('Acesso de funcionário identificado.');
+return;
+}
+
+cliente=check(await banco.from('clientes')
+.select('id,nome').eq('auth_id',user.id).maybeSingle());
+
+if(!cliente){
+message('Cadastro de cliente não localizado.');
+return;
+}
+
+barracas=check(await banco.from('barracas')
+.select('id,numero').eq('estabelecimento_id',est.id)
+.eq('ativo',true).order('numero'));
+
+$('barraca').replaceChildren();
+for(const b of barracas){
+const op=node('option','Barraca '+b.numero);
+op.value=b.id;
+$('barraca').append(op);
+}
+show('customer',true);
+await atualizar();
+}
+
+$('loginForm').onsubmit=e=>{
+e.preventDefault();
+action(async()=>{
+check(await banco.auth.signInWithPassword({
+email:$('email').value.trim(),
+password:$('password').value
+}));
+$('password').value='';
+await iniciar();
+});
+};
+
+$('logout').onclick=()=>action(async()=>{
+check(await banco.auth.signOut());
+await iniciar();
+});
+
+$('request').onclick=()=>action(async()=>{
+check(await banco.rpc('solicitar_barraca',{
+p_barraca:$('barraca').value
+}));
+await atualizar();
+});
+
+$('send').onclick=()=>action(async()=>{
+if(!comanda||!carrinho.size)return;
+const itens=Array.from(carrinho,([id,q])=>({
+produto_id:id,quantidade:q
+}));
+check(await banco.rpc('enviar_pedido',{
+p_comanda:comanda.id,p_itens:itens
+}));
+carrinho.clear();
+renderCart();
+await atualizar();
+});
+
+$('close').onclick=()=>action(async()=>{
+if(!comanda||!confirm('Solicitar fechamento da conta?'))return;
+check(await banco.rpc('solicitar_fechamento',{
+p_comanda:comanda.id
+}));
+carrinho.clear();
+await atualizar();
+});
+
+$('refresh').onclick=()=>action(atualizar);
+$('search').oninput=renderMenu;
+
+setInterval(()=>{
+if(cliente&&!busy)
+atualizar().catch(e=>message(e.message));
+},5000);
+
+action(iniciar);
+</script>
 </body>
 </html>
