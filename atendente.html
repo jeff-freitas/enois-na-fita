@@ -175,6 +175,7 @@ main{padding:10px}
 </section>
 
 <div id="panel" hidden>
+<section class="card"><div class="row"><div><strong id="movStatus">Consultando caixa...</strong><p id="movInfo">Aguarde a consulta ao banco.</p></div><button id="movOpen" hidden>Abrir caixa</button></div></section>
 
 <details class="accordion" id="sectionBarracas">
 <summary>
@@ -248,7 +249,7 @@ main{padding:10px}
 <details class="accordion" id="sectionFinance">
 <summary><span class="sectionIcon">💰</span><span class="sectionText"><span class="sectionTitle">Financeiro</span><span class="sectionCount" id="finStatus">🔒 Acesso restrito</span></span><span class="chevron">⌄</span></summary>
 <div class="sectionBody"><div id="finLocked"><p>Área exclusiva do proprietário.</p><button class="full" id="finOpen">🔒 Acessar financeiro</button></div>
-<div id="finPanel" hidden><div class="row"><strong>Resumo financeiro</strong><button class="secondary" id="finLock">🔒 Bloquear</button></div><label for="finPeriod">Período</label><select id="finPeriod" style="width:100%;padding:12px;font:inherit;margin:10px 0"><option value="hoje">Hoje</option><option value="ontem">Ontem</option><option value="semana">Semana</option><option value="mes">Mês</option></select><p id="finError" role="alert"></p><div id="finValues"></div><button class="full secondary" id="finRefresh">Atualizar valores</button></div></div></details>
+<div id="finPanel" hidden><div class="row"><strong>Resumo financeiro</strong><button class="secondary" id="finLock">🔒 Bloquear</button></div><label for="finPeriod">Período</label><select id="finPeriod" style="width:100%;padding:12px;font:inherit;margin:10px 0"><option value="atual">Movimento atual</option><option value="hoje">Hoje</option><option value="ontem">Ontem</option><option value="semana">Semana</option><option value="mes">Mês</option></select><p id="finError" role="alert"></p><div id="finValues"></div><button class="full secondary" id="finRefresh">Atualizar valores</button><button class="full danger" id="movClose" disabled>Fechar caixa</button><button class="full secondary" id="movHistory">Histórico de fechamentos</button><div id="movHistoryList"></div></div></div></details>
 <details class="accordion" id="sectionHistory">
 <summary>
 <span class="sectionIcon">🕘</span>
@@ -328,7 +329,7 @@ main{padding:10px}
 </dialog>
 <dialog id="finDialog"><h2>🔒 Acesso ao Financeiro</h2><form id="finForm"><label for="finPin">Senha do proprietário (4 dígitos)</label><input id="finPin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required><p id="finLoginError" role="alert"></p><button class="full" id="finSubmit" type="submit">Acessar financeiro</button><button class="full secondary" id="finCancel" type="button">Voltar</button></form></dialog>
 <footer>
-É Nóis na Fita — Atendente versão 1.5 — Ambiente de testes
+É Nóis na Fita — Atendente versão 1.6 — Ambiente de testes
 </footer>
 
 <script>
@@ -915,6 +916,7 @@ const atual=epoch;
 
 try{
 
+await atualizarStatusCaixa();
 const barracas=check(await banco.from('barracas')
 .select('id,numero,ativo')
 .eq('estabelecimento_id',est.id)
@@ -1313,7 +1315,7 @@ atualizar().catch(e=>message(e.message));
 let finToken=null,finTimer=null,finGeneration=0,finLoading=false,finSigning=false;
 function finClear(){
  const token=finToken;finToken=null;finGeneration++;clearTimeout(finTimer);
- show('finPanel',false);show('finLocked',true);$('finValues').replaceChildren();$('finError').textContent='';$('finStatus').textContent='🔒 Acesso restrito';
+ show('finPanel',false);show('finLocked',true);$('finValues').replaceChildren();$('movHistoryList').replaceChildren();$('movClose').disabled=true;$('finError').textContent='';$('finStatus').textContent='🔒 Acesso restrito';
  return token;
 }
 async function finClose(){const token=finClear();if(token){try{check(await banco.rpc('financeiro_sair',{p_token:token}));}catch(e){message('Financeiro bloqueado neste dispositivo. Sessão expira em até 5 minutos.');}}}
@@ -1322,7 +1324,8 @@ async function finLoad(){
  finLoading=true;const generation=finGeneration;const token=finToken;
  $('finValues').replaceChildren();$('finError').textContent='Carregando...';$('finPeriod').disabled=true;$('finRefresh').disabled=true;
  try{
- const d=check(await banco.rpc('financeiro_resumo',{p_estabelecimento:est.id,p_token:token,p_periodo:$('finPeriod').value}));
+ const periodo=$('finPeriod').value;
+ const d=check(await banco.rpc(periodo==='atual'?'resumo_caixa_atual':'financeiro_resumo',periodo==='atual'?{p_estabelecimento:est.id,p_token:token}:{p_estabelecimento:est.id,p_token:token,p_periodo:periodo}));
  if(generation!==finGeneration)return;
  $('finError').textContent='';
  const total=node('div',undefined,'card');total.style.background='#245b36';total.style.color='white';total.append(node('p','Total recebido'),node('h2',moeda(d.total)));$('finValues').append(total);
@@ -1342,9 +1345,9 @@ $('finForm').onsubmit=async e=>{
  try{
  const r=check(await banco.rpc('financeiro_entrar',{p_estabelecimento:est.id,p_senha:senha}));
  if(!r.ok){$('finLoginError').textContent=r.mensagem;return;}
- finToken=r.token;finGeneration++;$('finDialog').close();show('finLocked',false);show('finPanel',true);$('finStatus').textContent='🔓 Liberado por até 5 minutos';$('finPeriod').value='hoje';
+ finToken=r.token;finGeneration++;$('finDialog').close();show('finLocked',false);show('finPanel',true);$('finStatus').textContent='🔓 Liberado por até 5 minutos';$('finPeriod').value='atual';
  finTimer=setTimeout(()=>{finClose();},Math.max(0,Math.min(300,Number(r.validade_segundos)||300)-2)*1000);
- await finLoad();
+ await finLoad();await atualizarStatusCaixa();
  }catch(e){$('finLoginError').textContent=e.message;}
  finally{finSigning=false;busy=false;$('finSubmit').disabled=false;$('finCancel').disabled=false;}
 };
@@ -1352,6 +1355,55 @@ $('finLock').onclick=finClose;$('finPeriod').onchange=finLoad;$('finRefresh').on
 $('sectionFinance').addEventListener('toggle',()=>{if(!$('sectionFinance').open&&finToken)finClose();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&finToken)finClose();});
 
+let movState=null,movWorking=false;
+async function atualizarStatusCaixa(){
+ try{
+ const estado=check(await banco.rpc('status_caixa',{p_estabelecimento:est.id}));
+ movState=estado;
+ $('movStatus').textContent=estado==='aberto'?'✓ Caixa aberto':'🔒 Caixa fechado';
+ $('movInfo').textContent=estado==='aberto'?'Movimento em andamento.':'Abra o caixa para iniciar um novo movimento.';
+ show('movOpen',estado==='fechado');
+ $('movOpen').disabled=movWorking;
+ $('movClose').disabled=estado!=='aberto'||!finToken||movWorking;
+ }catch(e){movState=null;$('movStatus').textContent='⚠ Situação do caixa indisponível';$('movInfo').textContent=e.message;show('movOpen',false);$('movClose').disabled=true;}
+}
+$('movOpen').onclick=()=>action(async()=>{
+ if(movWorking||movState!=='fechado'||!confirm('Abrir um novo movimento de caixa?'))return;
+ movWorking=true;$('movOpen').disabled=true;
+ try{check(await banco.rpc('abrir_caixa',{p_estabelecimento:est.id}));await atualizar();if(finToken)await finLoad();message('✓ Caixa aberto.');}
+ finally{movWorking=false;await atualizarStatusCaixa();}
+});
+$('movClose').onclick=()=>action(async()=>{
+ if(!finToken||movState!=='aberto'||movWorking)return;
+ if(!confirm('Fechar o caixa? Todas as barracas precisam estar livres. O histórico será preservado.'))return;
+ if(!finToken)return;
+ movWorking=true;$('movClose').disabled=true;
+ const token=finToken,generation=finGeneration;
+ try{
+ const d=check(await banco.rpc('fechar_caixa',{p_estabelecimento:est.id,p_token:token}));
+ try{await atualizar();if(generation===finGeneration&&finToken){$('finPeriod').value='atual';await finLoad();message('✓ Caixa fechado com sucesso.');}else{message('✓ Caixa fechado com sucesso.');}}
+ catch(e){message('Caixa fechado. Atualize o painel: '+e.message);}
+ }catch(e){if(generation===finGeneration)$('finError').textContent=e.message;else message(e.message);}
+ finally{movWorking=false;await atualizarStatusCaixa();}
+});
+$('movHistory').onclick=async()=>{
+ if(!finToken||movWorking)return;
+ const generation=finGeneration,token=finToken;
+ $('movHistory').disabled=true;$('movHistoryList').replaceChildren();
+ try{
+ const dados=check(await banco.rpc('historico_caixa',{p_estabelecimento:est.id,p_token:token}));
+ if(generation!==finGeneration)return;
+ if(!dados.length)$('movHistoryList').append(node('p','Nenhum fechamento registrado.'));
+ for(const d of dados){
+ const item=node('details',undefined,'card');
+ const data=v=>new Date(v).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'});
+ item.append(node('summary',data(d.fechado_em)+' — '+moeda(d.total_geral)),node('p','Abertura: '+data(d.aberto_em)));
+ for(const [label,key] of [['Pix','total_pix'],['Dinheiro','total_dinheiro'],['Crédito','total_credito'],['Débito','total_debito']])item.append(node('p',label+': '+moeda(d[key])));
+ item.append(node('p','Contas: '+d.quantidade_contas));$('movHistoryList').append(item);
+ }
+ }catch(e){if(generation===finGeneration)$('finError').textContent=e.message;}
+ finally{$('movHistory').disabled=false;}
+};
 action(iniciar);
 
 </script>
