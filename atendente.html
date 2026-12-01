@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -242,6 +241,10 @@ main{padding:10px}
 <div class="sectionBody" id="preparing"></div>
 </details>
 
+<details class="accordion" id="sectionCash">
+<summary><span class="sectionIcon">💳</span><span class="sectionText"><span class="sectionTitle">Caixa</span><span class="sectionCount" id="countCash">0 fechamentos</span></span><span class="newBadge" id="badgeCash" hidden>🔔 NOVO</span><span class="chevron">⌄</span></summary>
+<div class="sectionBody" id="cash"></div>
+</details>
 <details class="accordion" id="sectionHistory">
 <summary>
 <span class="sectionIcon">🕘</span>
@@ -306,8 +309,21 @@ main{padding:10px}
 <button class="full secondary" id="refusalCancel">Voltar</button>
 </dialog>
 
+<dialog id="cashDialog">
+<h2 id="cashTitle">Conferir conta</h2>
+<div id="cashDetails"></div>
+<h2 id="cashTotal"></h2>
+<p id="cashPending"></p>
+<label for="cashForm">Forma de pagamento</label>
+<select id="cashForm" style="width:100%;padding:12px;font:inherit;margin:10px 0">
+<option value="">Selecione</option><option value="pix">Pix</option><option value="credito">Cartão de crédito</option><option value="debito">Cartão de débito</option><option value="dinheiro">Dinheiro</option>
+</select>
+<p id="cashError" role="alert" style="color:#a62b25"></p>
+<button class="full" id="cashConfirm" disabled>Confirmar pagamento</button>
+<button class="full secondary" id="cashCancel">Voltar</button>
+</dialog>
 <footer>
-É Nóis na Fita — Atendente versão 1.3 — Ambiente de testes
+É Nóis na Fita — Atendente versão 1.4 — Ambiente de testes
 </footer>
 
 <script>
@@ -345,6 +361,7 @@ barracas:{element:'sectionBarracas',badge:'badgeBarracas'},
 requests:{element:'sectionRequests',badge:'badgeRequests'},
 orders:{element:'sectionOrders',badge:'badgeOrders'},
 preparing:{element:'sectionPreparing',badge:'badgePreparing'},
+cash:{element:'sectionCash',badge:'badgeCash'},
 history:{element:'sectionHistory',badge:'badgeHistory'}
 };
 
@@ -819,6 +836,69 @@ check(await banco.rpc(nome,parametros));
 await atualizar();
 }
 
+/* CAIXA INTEGRADO */
+let cashCurrent=null;
+let cashSaving=false;
+function conta(c,pedidos){
+ const itens=pedidos.filter(p=>p.comanda_id===c.id).flatMap(p=>p.itens_pedido||[]);
+ return {itens,total:itens.reduce((a,i)=>a+Math.round(Number(i.preco_unitario)*100)*Number(i.quantidade_entregue),0)/100,
+ pendentes:itens.reduce((a,i)=>a+Math.max(0,Number(i.quantidade)-Number(i.quantidade_entregue)-Number(i.quantidade_cancelada)),0)};
+}
+function renderCash(comandas,pedidos,numeros){
+ const fila=comandas.filter(c=>c.status==='fechamento');
+ $('cash').replaceChildren();
+ $('countCash').textContent=fila.length+' fechamento(s) solicitado(s)';
+ updateNotification('cash',fila.map(c=>[c.id,'fechamento']),true);
+ if(!fila.length)$('cash').append(node('p','Nenhum fechamento solicitado.'));
+ for(const c of fila){
+ const a=conta(c,pedidos),numero=numeros.get(c.barraca_id);
+ const linha=node('div',undefined,'item');
+ linha.append(node('h3','Barraca '+numero),node('p','Total a receber: '+moeda(a.total)),node('p',a.pendentes?'⚠ '+a.pendentes+' unidade(s) pendente(s)':'✓ Pronta para pagamento'),button('Conferir conta',()=>openCash(c,numero,a),'secondary'));
+ $('cash').append(linha);
+ }
+}
+function openCash(c,numero,a){
+ if(busy||cashSaving)return;
+ cashCurrent={id:c.id,numero,total:a.total,pendentes:a.pendentes};
+ $('cashTitle').textContent='Caixa — Barraca '+numero;
+ $('cashDetails').replaceChildren();
+ const entregues=a.itens.filter(i=>Number(i.quantidade_entregue)>0);
+ for(const i of entregues){
+ const linha=node('div',undefined,'item');
+ linha.append(node('strong',i.nome_produto),node('p',i.quantidade_entregue+' × '+moeda(i.preco_unitario)+' = '+moeda(i.quantidade_entregue*Number(i.preco_unitario))));
+ $('cashDetails').append(linha);
+ }
+ if(!entregues.length)$('cashDetails').append(node('p','Nenhum produto entregue.'));
+ $('cashTotal').textContent='Total: '+moeda(a.total);
+ $('cashPending').textContent=a.pendentes?'⚠ Existem '+a.pendentes+' unidades pendentes. Resolva os pedidos antes de receber.':'✓ Conta pronta para pagamento.';
+ $('cashForm').value='';$('cashError').textContent='';
+ $('cashForm').disabled=!!a.pendentes;
+ $('cashConfirm').disabled=true;
+ $('cashDialog').showModal();
+}
+$('cashForm').onchange=()=>{$('cashConfirm').disabled=cashSaving||!cashCurrent||!!cashCurrent.pendentes||!$('cashForm').value;};
+$('cashCancel').onclick=()=>{if(!cashSaving)$('cashDialog').close();};
+$('cashDialog').addEventListener('cancel',e=>{if(cashSaving)e.preventDefault();});
+$('cashConfirm').onclick=async()=>{
+ if(busy||cashSaving||!cashCurrent||cashCurrent.pendentes)return;
+ const forma=$('cashForm').value;
+ if(!['pix','credito','debito','dinheiro'].includes(forma))return;
+ if(!confirm('Confirma que recebeu '+moeda(cashCurrent.total)+' da barraca '+cashCurrent.numero+'?'))return;
+ busy=true;cashSaving=true;
+ $('cashConfirm').disabled=true;$('cashCancel').disabled=true;$('cashForm').disabled=true;
+ $('cashError').textContent='';
+ try{
+ while(refreshing)await new Promise(r=>setTimeout(r,50));
+ const c=check(await banco.from('comandas').select('id,status').eq('id',cashCurrent.id).single());
+ const pedidos=check(await banco.from('pedidos').select('id,comanda_id,itens_pedido(*)').eq('comanda_id',c.id));
+ const a=conta(c,pedidos);
+ if(c.status!=='fechamento'||a.pendentes||a.total!==cashCurrent.total)throw new Error('Conta alterada. Volte e confira novamente.');
+ const total=check(await banco.rpc('confirmar_pagamento',{p_comanda:c.id,p_forma:forma}));
+ $('cashDialog').close();cashCurrent=null;
+ try{await atualizar();message('✓ Pagamento de '+moeda(total)+' registrado. Barraca liberada.');}catch(e){message('Pagamento registrado. Atualize o painel: '+e.message);}
+ }catch(e){$('cashError').textContent=e.message;}
+ finally{busy=false;cashSaving=false;$('cashCancel').disabled=false;$('cashForm').disabled=false;$('cashForm').onchange();}
+};
 /* ATUALIZACAO DO PAINEL */
 
 async function atualizar(){
@@ -959,6 +1039,7 @@ pedidos=check(await banco.from('pedidos')
 
 if(atual!==epoch)return;
 
+renderCash(comandas,pedidos,numeros);
 $('newOrders').replaceChildren();
 $('preparing').replaceChildren();
 $('history').replaceChildren();
@@ -1211,7 +1292,8 @@ funcionario&&
 !busy&&
 !$('partialDialog').open&&
 !$('exitDialog').open&&
-!$('refusalDialog').open
+!$('refusalDialog').open&&
+!$('cashDialog').open
 ){
 
 atualizar().catch(e=>message(e.message));
