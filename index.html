@@ -279,9 +279,13 @@ stroke="#ffffff" stroke-width="4" fill="none" stroke-linecap="round"/>
 <div id="customer" hidden>
 
 <div class="card" id="choose" hidden>
-<h2>Qual é a sua barraca?</h2>
+<h2>Qual é o seu guarda-sol?</h2>
 <select id="barraca"></select>
 <button class="full" id="request">Solicitar liberação</button>
+<hr><h3>Entrar como convidado</h3>
+<input id="inviteInput" placeholder="Código de seis dígitos ou link" autocomplete="off">
+<button class="secondary full" id="joinInvite">Solicitar acesso</button>
+<div id="inviteWaiting"></div>
 </div>
 
 <div class="card" id="session" hidden>
@@ -289,7 +293,7 @@ stroke="#ffffff" stroke-width="4" fill="none" stroke-linecap="round"/>
 <div class="sessionHeading">
 <div class="sessionIcon">⛱️</div>
 <div>
-<h2 id="sessionTitle">Minha barraca</h2>
+<h2 id="sessionTitle">Meu guarda-sol</h2>
 <p id="sessionStatus"></p>
 </div>
 </div>
@@ -297,12 +301,12 @@ stroke="#ffffff" stroke-width="4" fill="none" stroke-linecap="round"/>
 <div class="summaryGrid" id="sessionSummary" hidden>
 
 <div class="summaryBox">
-<small>Seu consumo</small>
+<small>Consumo total</small>
 <strong id="topConsumption">R$ 0,00</strong>
 </div>
 
 <button class="summaryButton" id="viewOrders">
-📋<br>Meus pedidos
+📋<br>Pedidos do guarda-sol
 </button>
 
 </div>
@@ -313,6 +317,12 @@ Atualizar situação
 
 </div>
 
+<div class="card" id="sharing" hidden>
+<details><summary><strong>👥 Compartilhar guarda-sol</strong></summary>
+<button class="full" id="generateInvite">Gerar / consultar convite</button>
+<div id="inviteData" hidden><p>Código: <strong id="inviteCode"></strong></p><small id="inviteExpiry"></small><button class="full" id="shareInvite">Compartilhar pelo WhatsApp</button></div>
+<div id="guestList"></div></details></div>
+<div class="card" id="participants" hidden><details><summary><strong>Consumo por participante</strong></summary><div id="participantList"></div></details></div>
 <div id="menuArea" hidden>
 
 <div class="menuHeading">
@@ -341,7 +351,7 @@ Atualizar situação
 <span class="categoryIcon">📋</span>
 
 <span class="categoryInfo">
-<span class="categoryName">Meus pedidos</span>
+<span class="categoryName">Pedidos do guarda-sol</span>
 <span class="categoryCount" id="ordersCount">
 0 registros de pedidos
 </span>
@@ -357,7 +367,7 @@ Atualizar situação
 
 <div class="ordersTotal">
 
-<small>Seu consumo atual</small>
+<small>Consumo total do guarda-sol</small>
 
 <h3 id="consumption">R$ 0,00</h3>
 
@@ -443,9 +453,9 @@ Continuar escolhendo
 
 <dialog id="closeDialog">
 
-<h2>Realmente deseja fechar sua conta?</h2>
+<h2>Deseja fechar a conta de todos?</h2>
 
-<p>O atendente será informado e você deverá aguardar o pagamento.</p>
+<p>Todos os participantes ficarão impedidos de enviar novos pedidos. O atendente será informado.</p>
 
 <p id="unsentWarning" hidden>
 Os produtos ainda não enviados do carrinho serão descartados.
@@ -454,7 +464,7 @@ Os produtos ainda não enviados do carrinho serão descartados.
 <p id="closeError" role="alert"></p>
 
 <button class="full" id="confirmClose">
-Sim, fechar minha conta
+Sim, fechar a conta
 </button>
 
 <button class="secondary full" id="cancelClose">
@@ -492,7 +502,7 @@ Não, continuar
 <div id="toast" role="status" hidden></div>
 
 <footer>
-É Nóis na Fita — Cliente versão 1.5 — Ambiente de testes
+É Nóis na Fita — Cliente versão 1.6 — Ambiente de testes
 </footer>
 
 <script>
@@ -522,6 +532,30 @@ let pedidosAbertos=new Set();
 let busy=false,refreshing=false,epoch=0;
 let toastTimer=null;
 let ultimaAssinaturaPedidos=null;
+let participantes=[], conviteAtual=null, guestSignature='', participantSignature='';
+let conviteURL=new URLSearchParams(location.search).get('convite')||'';
+function erroTexto(t){return String(t||'').replace(/barracas/gi,'guarda-sóis').replace(/barraca/gi,'guarda-sol');}
+function limparConvite(){conviteURL='';const u=new URL(location.href);u.searchParams.delete('convite');history.replaceState(null,'',u);}
+function resetCompartilhamento(){participantes=[];conviteAtual=null;guestSignature='';participantSignature='';show('inviteData',false);$('guestList').replaceChildren();$('participantList').replaceChildren();show('sharing',false);show('participants',false);}
+async function entrarConvite(valor){
+ let token=valor.trim();try{const u=new URL(token);token=u.searchParams.get('convite')||'';}catch(e){}
+ if(!token)throw new Error('Informe um código ou link válido.');
+ const res=check(await banco.rpc('entrar_com_convite',{p_convite:token}));
+ if(!res.ok)throw new Error(res.mensagem);
+ limparConvite();$('inviteInput').value='';await atualizar();
+}
+function renderGuests(lista){
+ const sig=JSON.stringify(lista);if(sig===guestSignature)return;guestSignature=sig;
+ const area=$('guestList');area.replaceChildren();
+ if(!lista.length)area.append(node('p','Nenhum convidado.'));
+ for(const g of lista){const linha=node('div',undefined,'product');linha.append(node('strong',g.nome),node('p',({aguardando:'Aguardando autorização',autorizado:'Autorizado',recusado:'Recusado',removido:'Removido'})[g.status]||g.status));
+ const acoes=g.status==='aguardando'?['autorizar','recusar']:g.status==='autorizado'?['remover']:['autorizar'];
+ for(const acao of acoes){linha.append(button(acao[0].toUpperCase()+acao.slice(1),()=>action(async()=>{if(!confirm(acao+' '+g.nome+'?'))return;check(await banco.rpc('responder_convidado',{p_convidado:g.id,p_acao:acao}));await atualizar();}),acao==='autorizar'?'full':'danger full'));}area.append(linha);}
+}
+function renderParticipants(lista){const sig=JSON.stringify(lista);if(sig===participantSignature)return;participantSignature=sig;const area=$('participantList');area.replaceChildren();for(const p of lista){const linha=node('div',undefined,'product');linha.append(node('strong',p.nome+(p.cliente_id===cliente.id?' (Você)':'')),node('small',p.perfil==='responsavel'?'Responsável':p.status==='removido'?'Convidado removido':'Convidado'),node('p','Consumido: '+moeda(p.total_consumido)+' | Pendente: '+moeda(p.total_pendente)));area.append(linha);}}
+$('joinInvite').onclick=()=>action(async()=>{if(comanda)return;await entrarConvite($('inviteInput').value);});
+$('generateInvite').onclick=()=>action(async()=>{if(comanda?.cliente_id!==cliente.id||comanda.status!=='aberta')return;conviteAtual=check(await banco.rpc('gerar_convite',{p_comanda:comanda.id}));$('inviteCode').textContent=conviteAtual.codigo;$('inviteExpiry').textContent='Válido até '+new Date(conviteAtual.expira_em).toLocaleString('pt-BR');show('inviteData',true);});
+$('shareInvite').onclick=()=>{if(!conviteAtual||comanda?.status!=='aberta')return;const u=new URL(location.pathname,location.origin);u.searchParams.set('convite',conviteAtual.token);window.open('https://wa.me/?text='+encodeURIComponent('Venha participar do nosso guarda-sol: '+u.href),'_blank','noopener,noreferrer');};
 
 const categoryIcons={
 'cervejas':'🍺',
@@ -582,7 +616,7 @@ return String(t||'')
 }
 
 function message(t){
-$('message').textContent=t;
+$('message').textContent=erroTexto(t);
 }
 
 function check(r){
@@ -1015,6 +1049,7 @@ const linha=node('div',undefined,'product');
 linha.append(
 
 node('strong',i.quantidade+' × '+i.nome_produto),
+node('small','Pedido por: '+i.autor),node('p',''),
 
 node(
 'span',
@@ -1101,7 +1136,7 @@ for(const pedido of pedidos){
 
 for(const i of pedido.itens_pedido||[]){
 
-itens.push(i);
+itens.push({...i,autor:participantes.find(p=>p.cliente_id===pedido.cliente_id)?.nome||'Participante'});
 
 }
 
@@ -1278,15 +1313,20 @@ const atual=epoch;
 
 try{
 
-const dados=check(await banco.from('comandas')
-.select('id,status,barraca_id')
-.eq('cliente_id',cliente.id)
-.in('status',['aguardando','aberta','fechamento'])
-.maybeSingle());
+const visiveis=check(await banco.from('comandas').select('id,status,barraca_id,cliente_id').in('status',['aguardando','aberta','fechamento']));
+const convites=check(await banco.rpc('meus_convites'))||[];
+const locais=visiveis.filter(c=>barracas.some(b=>b.id===c.barraca_id));
+const dados=locais.find(c=>c.id===comanda?.id)||locais.find(c=>c.cliente_id===cliente.id)||locais.find(c=>convites.some(v=>v.comanda_id===c.id&&v.status==='autorizado'))||null;
+const espera=convites.filter(v=>v.estabelecimento_id===est.id&&v.status==='aguardando');
+$('inviteWaiting').textContent=espera.map(v=>'Guarda-sol '+v.numero+': aguardando autorização do responsável.').join(' | ');
+$('request').disabled=espera.length>0;
+$('joinInvite').disabled=espera.length>0;
+
 
 if(atual!==epoch)return;
 
 if(comanda?.id!==dados?.id){
+resetCompartilhamento();
 
 carrinho.clear();
 
@@ -1300,7 +1340,10 @@ renderMenu();
 
 }
 
+if(comanda?.status==='aberta'&&dados?.status!=='aberta'){carrinho.clear();if($('closeDialog').open)$('closeDialog').close();}
 comanda=dados;
+show('sharing',!!comanda&&comanda.cliente_id===cliente.id&&comanda.status==='aberta');
+show('participants',!!comanda&&comanda.status!=='aguardando');
 
 show('choose',!comanda);
 
@@ -1326,7 +1369,7 @@ if(!comanda){
 
 show('notice',true);
 
-message('Selecione sua barraca para começar.');
+message('Selecione seu guarda-sol para começar.');
 
 return;
 
@@ -1335,7 +1378,7 @@ return;
 const b=barracas.find(x=>x.id===comanda.barraca_id);
 
 $('sessionTitle').textContent=
-'Barraca '+String(b?.numero||'').padStart(2,'0');
+'Guarda-sol '+String(b?.numero||'').padStart(2,'0');
 
 const status={
 
@@ -1358,12 +1401,15 @@ $('close').disabled=comanda.status!=='aberta';
 if(comanda.status==='aguardando')return;
 
 const pedidos=check(await banco.from('pedidos')
-.select('id,criado_em,itens_pedido(*)')
+.select('id,cliente_id,criado_em,itens_pedido(*)')
 .eq('comanda_id',comanda.id)
 .order('criado_em',{ascending:false}));
 
 if(atual!==epoch)return;
 
+participantes=check(await banco.rpc('participantes_comanda',{p_comanda:comanda.id}))||[];
+renderParticipants(participantes);
+if(comanda.cliente_id===cliente.id&&comanda.status==='aberta')renderGuests(check(await banco.rpc('listar_convidados',{p_comanda:comanda.id}))||[]);
 renderPedidos(pedidos);
 
 }finally{
@@ -1383,6 +1429,7 @@ epoch++;
 cliente=null;
 
 comanda=null;
+resetCompartilhamento();
 
 carrinho.clear();
 
@@ -1474,7 +1521,7 @@ for(const b of barracas){
 
 const op=node(
 'option',
-'Barraca '+String(b.numero).padStart(2,'0')
+'Guarda-sol '+String(b.numero).padStart(2,'0')
 );
 
 op.value=b.id;
@@ -1484,8 +1531,8 @@ $('barraca').append(op);
 }
 
 show('customer',true);
-
 await atualizar();
+if(conviteURL&&!comanda){$('inviteInput').value=conviteURL;await entrarConvite(conviteURL);}else if(conviteURL&&comanda){limparConvite();message('Você já está em um guarda-sol.');show('notice',true);}
 
 }
 
@@ -1596,6 +1643,7 @@ $('confirmLogout').textContent='Sim, sair';
 /* SOLICITAR BARRACA */
 
 $('request').onclick=()=>action(async()=>{
+if(comanda||$('request').disabled)return;
 
 check(await banco.rpc('solicitar_barraca',{
 
@@ -1708,7 +1756,7 @@ show('notice',true);
 
 }catch(e){
 
-$('cartError').textContent=e.message;
+$('cartError').textContent=erroTexto(e.message);
 
 message(e.message);
 
@@ -1842,7 +1890,7 @@ $('confirmClose').disabled=false;
 
 $('cancelClose').disabled=false;
 
-$('confirmClose').textContent='Sim, fechar minha conta';
+$('confirmClose').textContent='Sim, fechar a conta';
 
 renderCart();
 
