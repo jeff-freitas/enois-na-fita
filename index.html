@@ -319,9 +319,9 @@ Atualizar situação
 </div>
 
 <div class="card" id="sharing" hidden>
-<details><summary><strong>👥 Compartilhar guarda-sol</strong></summary>
+<details class="ordersAccordion"><summary><span class="categoryIcon">👥</span><span class="categoryInfo"><strong>Compartilhar guarda-sol</strong></span><span class="chevron">⌄</span></summary>
 <button class="full" id="shareInvite">Compartilhar pelo WhatsApp</button>
-<div id="guestList"></div></details></div>
+<div id="guestList" hidden></div></details></div>
 <div id="menuArea" hidden>
 
 <div class="menuHeading">
@@ -501,7 +501,7 @@ Não, continuar
 <div id="toast" role="status" hidden></div>
 
 <footer>
-É Nóis na Fita — Cliente versão 1.7 — Ambiente de testes
+É Nóis na Fita — Cliente versão 1.8 — Ambiente de testes
 </footer>
 
 <script>
@@ -535,7 +535,7 @@ let participantes=[], guestSignature='';
 let conviteURL=new URLSearchParams(location.search).get('convite')||'';
 function erroTexto(t){return String(t||'').replace(/barracas/gi,'guarda-sóis').replace(/barraca/gi,'guarda-sol');}
 function limparConvite(){conviteURL='';const u=new URL(location.href);u.searchParams.delete('convite');history.replaceState(null,'',u);}
-function resetCompartilhamento(){participantes=[];guestSignature='';$('guestList').replaceChildren();show('sharing',false);}
+function resetCompartilhamento(){participantes=[];guestSignature='';$('guestList').replaceChildren();$('guestList').hidden=true;$('sharing').querySelector('details').open=false;show('sharing',false);}
 const tokenValido=t=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(t);
 $('guestForm').onsubmit=e=>{e.preventDefault();action(async()=>{
  $('guestError').textContent='';
@@ -554,7 +554,7 @@ $('guestRefresh').onclick=()=>action(atualizar);
 function renderGuests(lista){
  const sig=JSON.stringify(lista);if(sig===guestSignature)return;guestSignature=sig;
  const area=$('guestList');area.replaceChildren();
- if(!lista.length)area.append(node('p','Nenhum convidado.'));
+ area.hidden=!lista.length;
  for(const g of lista){const linha=node('div',undefined,'product');linha.append(node('strong',g.nome),node('p',({aguardando:'Aguardando autorização',autorizado:'Autorizado',recusado:'Recusado',removido:'Removido'})[g.status]||g.status));
  const acoes=g.status==='aguardando'?['autorizar','recusar']:g.status==='autorizado'?['remover']:['autorizar'];
  for(const acao of acoes){linha.append(button(acao[0].toUpperCase()+acao.slice(1),()=>action(async()=>{if(!confirm(acao+' '+g.nome+'?'))return;check(await banco.rpc('responder_convidado',{p_convidado:g.id,p_acao:acao}));await atualizar();}),acao==='autorizar'?'full':'danger full'));}area.append(linha);}
@@ -583,42 +583,9 @@ const categoryIcons={
 };
 
 const gruposPedidos=[
-
-{
-id:'pendente',
-nome:'Aguardando aceite',
-icone:'📋',
-status:['pendente']
-},
-
-{
-id:'preparando',
-nome:'Em preparação',
-icone:'🍽️',
-status:['preparando']
-},
-
-{
-id:'parcial',
-nome:'Entrega parcial',
-icone:'⏳',
-status:['parcial']
-},
-
-{
-id:'entregue',
-nome:'Entregues',
-icone:'✅',
-status:['entregue']
-},
-
-{
-id:'recusados',
-nome:'Recusados e cancelados',
-icone:'❌',
-status:['recusado','cancelado']
-}
-
+{id:'andamento',nome:'Em andamento',icone:'⏳',status:['pendente','preparando','parcial']},
+{id:'entregue',nome:'Entregues',icone:'✅',status:['entregue']},
+{id:'recusados',nome:'Recusados e cancelados',icone:'❌',status:['recusado','cancelado']}
 ];
 
 function normalizar(t){
@@ -1049,9 +1016,9 @@ function criarItemPedido(i){
 
 const nomes={
 
-pendente:'◷ Aguardando aceite',
-preparando:'🍽️ Em preparação',
-parcial:'◷ Entrega parcial',
+pendente:'◷ Em andamento',
+preparando:'◷ Em andamento',
+parcial:'◷ Em andamento',
 entregue:'✓ Entregue',
 recusado:'✕ Recusado',
 cancelado:'✕ Cancelado'
@@ -1073,9 +1040,7 @@ nomes[i.status]||i.status,
 
 node(
 'p',
-'Pedido: '+i.quantidade+
-' | Entregue: '+i.quantidade_entregue+
-' | Cancelado: '+i.quantidade_cancelada
+'Quantidade: '+i.quantidade
 ),
 
 node(
@@ -1193,7 +1158,8 @@ const assinatura=JSON.stringify({
 
 status:comanda?.status,
 
-itens:itens
+itens:itens,
+participantes:participantes
 
 });
 
@@ -1224,9 +1190,15 @@ painel.replaceChildren();
 
 for(const grupo of gruposPedidos){
 
-const lista=itens.filter(i=>
-grupo.status.includes(i.status)
-);
+const lista=itens.flatMap(i=>{
+ const entregue=Number(i.quantidade_entregue)||0;
+ const cancelado=Number(i.quantidade_cancelada)||0;
+ const restante=Number(i.quantidade)-entregue-cancelado;
+ if(grupo.id==='andamento'&&grupo.status.includes(i.status)&&restante>0)return [{...i,quantidade:restante,quantidade_entregue:0,quantidade_cancelada:0}];
+ if(grupo.id==='entregue'&&entregue>0)return [{...i,status:'entregue',quantidade:entregue,quantidade_entregue:entregue,quantidade_cancelada:0}];
+ if(grupo.id==='recusados'&&cancelado>0)return [{...i,status:i.status==='recusado'?'recusado':'cancelado',quantidade:cancelado,quantidade_entregue:0,quantidade_cancelada:cancelado}];
+ return [];
+});
 
 const secao=node('details',undefined,'orderGroup');
 
@@ -1313,6 +1285,27 @@ painel.append(secao);
 
 }
 
+const consumoSecao=node('details',undefined,'orderGroup');
+consumoSecao.dataset.group='consumo';
+consumoSecao.open=pedidosAbertos.has('consumo');
+const consumoResumo=node('summary');
+const consumoInfo=node('span',undefined,'categoryInfo');
+consumoInfo.append(node('span','Consumo por participante','orderGroupName'));
+consumoResumo.append(node('span','👥','orderGroupIcon'),consumoInfo,node('span','⌄','chevron'));
+const consumoCorpo=node('div',undefined,'orderGroupBody');
+for(const p of participantes){
+ const linha=node('div',undefined,'row product');
+ const info=node('div');
+ info.append(node('strong',p.nome),node('small',p.perfil==='responsavel'?'Responsável':'Convidado'));
+ linha.append(info,node('strong',moeda(p.total_consumido||0)));
+ consumoCorpo.append(linha);
+}
+const totalLinha=node('div',undefined,'row product');
+totalLinha.append(node('strong','Total do guarda-sol'),node('strong',moeda(total)));
+consumoCorpo.append(totalLinha);
+consumoSecao.append(consumoResumo,consumoCorpo);
+consumoSecao.addEventListener('toggle',()=>{if(!consumoSecao.isConnected)return;if(consumoSecao.open)pedidosAbertos.add('consumo');else pedidosAbertos.delete('consumo');});
+painel.append(consumoSecao);
 ultimaAssinaturaPedidos=assinatura;
 
 }
@@ -1748,7 +1741,8 @@ check(await banco.rpc('enviar_pedido',{
 
 p_comanda:comanda.id,
 
-p_itens:itens
+p_itens:itens,
+participantes:participantes
 
 }));
 
