@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -272,6 +271,10 @@ stroke="#ffffff" stroke-width="4" fill="none" stroke-linecap="round"/>
 </form>
 </div>
 
+<div class="card" id="guestEntry" hidden>
+<h2>Convite para compartilhar guarda-sol</h2><p>Informe seu nome e aguarde a autorização do responsável.</p>
+<form id="guestForm"><input id="guestName" placeholder="Seu nome" required minlength="2" maxlength="80" autocomplete="given-name"><button class="full" type="submit">Solicitar acesso</button></form>
+<p id="guestError" role="alert"></p></div>
 <div class="card" id="notice">
 <div id="message">Conectando...</div>
 </div>
@@ -282,12 +285,10 @@ stroke="#ffffff" stroke-width="4" fill="none" stroke-linecap="round"/>
 <h2>Qual é o seu guarda-sol?</h2>
 <select id="barraca"></select>
 <button class="full" id="request">Solicitar liberação</button>
-<hr><h3>Entrar como convidado</h3>
-<input id="inviteInput" placeholder="Código de seis dígitos ou link" autocomplete="off">
-<button class="secondary full" id="joinInvite">Solicitar acesso</button>
-<div id="inviteWaiting"></div>
+
 </div>
 
+<div class="card" id="guestWaiting" hidden><h2>Acesso de convidado</h2><p id="inviteWaiting"></p><button class="secondary full" id="guestRefresh">Atualizar situação</button></div>
 <div class="card" id="session" hidden>
 
 <div class="sessionHeading">
@@ -319,10 +320,8 @@ Atualizar situação
 
 <div class="card" id="sharing" hidden>
 <details><summary><strong>👥 Compartilhar guarda-sol</strong></summary>
-<button class="full" id="generateInvite">Gerar / consultar convite</button>
-<div id="inviteData" hidden><p>Código: <strong id="inviteCode"></strong></p><small id="inviteExpiry"></small><button class="full" id="shareInvite">Compartilhar pelo WhatsApp</button></div>
+<button class="full" id="shareInvite">Compartilhar pelo WhatsApp</button>
 <div id="guestList"></div></details></div>
-<div class="card" id="participants" hidden><details><summary><strong>Consumo por participante</strong></summary><div id="participantList"></div></details></div>
 <div id="menuArea" hidden>
 
 <div class="menuHeading">
@@ -502,7 +501,7 @@ Não, continuar
 <div id="toast" role="status" hidden></div>
 
 <footer>
-É Nóis na Fita — Cliente versão 1.6 — Ambiente de testes
+É Nóis na Fita — Cliente versão 1.7 — Ambiente de testes
 </footer>
 
 <script>
@@ -532,18 +531,26 @@ let pedidosAbertos=new Set();
 let busy=false,refreshing=false,epoch=0;
 let toastTimer=null;
 let ultimaAssinaturaPedidos=null;
-let participantes=[], conviteAtual=null, guestSignature='', participantSignature='';
+let participantes=[], guestSignature='';
 let conviteURL=new URLSearchParams(location.search).get('convite')||'';
 function erroTexto(t){return String(t||'').replace(/barracas/gi,'guarda-sóis').replace(/barraca/gi,'guarda-sol');}
 function limparConvite(){conviteURL='';const u=new URL(location.href);u.searchParams.delete('convite');history.replaceState(null,'',u);}
-function resetCompartilhamento(){participantes=[];conviteAtual=null;guestSignature='';participantSignature='';show('inviteData',false);$('guestList').replaceChildren();$('participantList').replaceChildren();show('sharing',false);show('participants',false);}
-async function entrarConvite(valor){
- let token=valor.trim();try{const u=new URL(token);token=u.searchParams.get('convite')||'';}catch(e){}
- if(!token)throw new Error('Informe um código ou link válido.');
- const res=check(await banco.rpc('entrar_com_convite',{p_convite:token}));
- if(!res.ok)throw new Error(res.mensagem);
- limparConvite();$('inviteInput').value='';await atualizar();
-}
+function resetCompartilhamento(){participantes=[];guestSignature='';$('guestList').replaceChildren();show('sharing',false);}
+const tokenValido=t=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(t);
+$('guestForm').onsubmit=e=>{e.preventDefault();action(async()=>{
+ $('guestError').textContent='';
+ try{
+ if(!tokenValido(conviteURL))throw new Error('Link inválido. Solicite outro convite.');
+ const nome=$('guestName').value.trim();if(nome.length<2)throw new Error('Informe seu nome.');
+ let sess=check(await banco.auth.getSession()).session;
+ if(!sess){sess=check(await banco.auth.signInAnonymously()).session;}
+ if(!sess?.user?.is_anonymous)throw new Error('Saia da conta atual antes de entrar como convidado.');
+ const res=check(await banco.rpc('cadastrar_convidado',{p_nome:nome,p_token:conviteURL}));
+ if(!res.ok)throw new Error(res.mensagem||'Convite indisponível.');
+ limparConvite();await iniciar();
+ }catch(e){$('guestError').textContent=erroTexto(e.message);}
+ });};
+$('guestRefresh').onclick=()=>action(atualizar);
 function renderGuests(lista){
  const sig=JSON.stringify(lista);if(sig===guestSignature)return;guestSignature=sig;
  const area=$('guestList');area.replaceChildren();
@@ -552,10 +559,17 @@ function renderGuests(lista){
  const acoes=g.status==='aguardando'?['autorizar','recusar']:g.status==='autorizado'?['remover']:['autorizar'];
  for(const acao of acoes){linha.append(button(acao[0].toUpperCase()+acao.slice(1),()=>action(async()=>{if(!confirm(acao+' '+g.nome+'?'))return;check(await banco.rpc('responder_convidado',{p_convidado:g.id,p_acao:acao}));await atualizar();}),acao==='autorizar'?'full':'danger full'));}area.append(linha);}
 }
-function renderParticipants(lista){const sig=JSON.stringify(lista);if(sig===participantSignature)return;participantSignature=sig;const area=$('participantList');area.replaceChildren();for(const p of lista){const linha=node('div',undefined,'product');linha.append(node('strong',p.nome+(p.cliente_id===cliente.id?' (Você)':'')),node('small',p.perfil==='responsavel'?'Responsável':p.status==='removido'?'Convidado removido':'Convidado'),node('p','Consumido: '+moeda(p.total_consumido)+' | Pendente: '+moeda(p.total_pendente)));area.append(linha);}}
-$('joinInvite').onclick=()=>action(async()=>{if(comanda)return;await entrarConvite($('inviteInput').value);});
-$('generateInvite').onclick=()=>action(async()=>{if(comanda?.cliente_id!==cliente.id||comanda.status!=='aberta')return;conviteAtual=check(await banco.rpc('gerar_convite',{p_comanda:comanda.id}));$('inviteCode').textContent=conviteAtual.codigo;$('inviteExpiry').textContent='Válido até '+new Date(conviteAtual.expira_em).toLocaleString('pt-BR');show('inviteData',true);});
-$('shareInvite').onclick=()=>{if(!conviteAtual||comanda?.status!=='aberta')return;const u=new URL(location.pathname,location.origin);u.searchParams.set('convite',conviteAtual.token);window.open('https://wa.me/?text='+encodeURIComponent('Venha participar do nosso guarda-sol: '+u.href),'_blank','noopener,noreferrer');};
+$('shareInvite').onclick=()=>{
+ if(busy||comanda?.cliente_id!==cliente.id||comanda.status!=='aberta')return;
+ const janela=window.open('about:blank','_blank');
+ if(janela)janela.opener=null;
+ action(async()=>{try{
+ const convite=check(await banco.rpc('gerar_convite',{p_comanda:comanda.id}));
+ const u=new URL(location.pathname,location.origin);u.searchParams.set('convite',convite.token);
+ const destino='https://wa.me/?text='+encodeURIComponent('Venha participar do nosso guarda-sol: '+u.href);
+ if(janela)janela.location.replace(destino);else location.assign(destino);
+ }catch(e){if(janela)janela.close();throw e;}});
+};
 
 const categoryIcons={
 'cervejas':'🍺',
@@ -1049,7 +1063,7 @@ const linha=node('div',undefined,'product');
 linha.append(
 
 node('strong',i.quantidade+' × '+i.nome_produto),
-node('small','Pedido por: '+i.autor),node('p',''),
+node('p','Pedido por: '+i.autor),
 
 node(
 'span',
@@ -1136,7 +1150,9 @@ for(const pedido of pedidos){
 
 for(const i of pedido.itens_pedido||[]){
 
-itens.push({...i,autor:participantes.find(p=>p.cliente_id===pedido.cliente_id)?.nome||'Participante'});
+const autor=participantes.find(p=>String(p.cliente_id)===String(pedido.cliente_id));
+const perfil=pedido.cliente_id===comanda.cliente_id?'Responsável':'Convidado';
+itens.push({...i,autor:(autor?.nome||'Nome não localizado')+' ('+perfil+')'});
 
 }
 
@@ -1320,7 +1336,7 @@ const dados=locais.find(c=>c.id===comanda?.id)||locais.find(c=>c.cliente_id===cl
 const espera=convites.filter(v=>v.estabelecimento_id===est.id&&v.status==='aguardando');
 $('inviteWaiting').textContent=espera.map(v=>'Guarda-sol '+v.numero+': aguardando autorização do responsável.').join(' | ');
 $('request').disabled=espera.length>0;
-$('joinInvite').disabled=espera.length>0;
+
 
 
 if(atual!==epoch)return;
@@ -1343,9 +1359,10 @@ renderMenu();
 if(comanda?.status==='aberta'&&dados?.status!=='aberta'){carrinho.clear();if($('closeDialog').open)$('closeDialog').close();}
 comanda=dados;
 show('sharing',!!comanda&&comanda.cliente_id===cliente.id&&comanda.status==='aberta');
-show('participants',!!comanda&&comanda.status!=='aguardando');
 
-show('choose',!comanda);
+
+show('choose',!comanda&&!user?.is_anonymous&&!espera.length);
+show('guestWaiting',!comanda&&(!!user?.is_anonymous||espera.length>0));
 
 show('session',!!comanda);
 
@@ -1369,7 +1386,9 @@ if(!comanda){
 
 show('notice',true);
 
-message('Selecione seu guarda-sol para começar.');
+const aviso=espera.length?'Aguardando autorização do responsável.':user?.is_anonymous?'Nenhum acesso ativo. Solicite um novo link ao responsável.':'Selecione seu guarda-sol para começar.';
+if(!espera.length)$('inviteWaiting').textContent=aviso;
+message(aviso);
 
 return;
 
@@ -1408,7 +1427,7 @@ const pedidos=check(await banco.from('pedidos')
 if(atual!==epoch)return;
 
 participantes=check(await banco.rpc('participantes_comanda',{p_comanda:comanda.id}))||[];
-renderParticipants(participantes);
+
 if(comanda.cliente_id===cliente.id&&comanda.status==='aberta')renderGuests(check(await banco.rpc('listar_convidados',{p_comanda:comanda.id}))||[]);
 renderPedidos(pedidos);
 
@@ -1459,13 +1478,14 @@ const sessao=check(await banco.auth.getSession());
 
 user=sessao.session?.user||null;
 
-show('login',!user);
+show('guestEntry',!!conviteURL&&(!user||user.is_anonymous));
+show('login',!user&&!conviteURL);
 
 show('account',!!user);
 
 if(!user){
 
-message('Entre para começar.');
+message(conviteURL?'Informe seu nome para solicitar acesso.':'Entre para começar.');
 
 return;
 
@@ -1501,7 +1521,7 @@ cliente=check(await banco.from('clientes')
 
 if(!cliente){
 
-message('Cadastro de cliente não localizado.');
+message(user.is_anonymous?'Abra o link recebido pelo WhatsApp para solicitar acesso.':'Cadastro de cliente não localizado.');
 
 return;
 
@@ -1532,7 +1552,7 @@ $('barraca').append(op);
 
 show('customer',true);
 await atualizar();
-if(conviteURL&&!comanda){$('inviteInput').value=conviteURL;await entrarConvite(conviteURL);}else if(conviteURL&&comanda){limparConvite();message('Você já está em um guarda-sol.');show('notice',true);}
+if(conviteURL&&comanda){limparConvite();show('guestEntry',false);message('Você já está em um guarda-sol.');show('notice',true);}else if(conviteURL&&!user.is_anonymous){const res=check(await banco.rpc('entrar_com_convite',{p_convite:conviteURL}));if(!res.ok)throw new Error(res.mensagem);limparConvite();await atualizar();}
 
 }
 
@@ -1612,7 +1632,7 @@ await new Promise(resolve=>setTimeout(resolve,50));
 
 }
 
-check(await banco.auth.signOut());
+check(await banco.auth.signOut({scope:'local'}));
 
 $('logoutDialog').close();
 
@@ -1643,7 +1663,7 @@ $('confirmLogout').textContent='Sim, sair';
 /* SOLICITAR BARRACA */
 
 $('request').onclick=()=>action(async()=>{
-if(comanda||$('request').disabled)return;
+if(user?.is_anonymous||comanda||$('request').disabled)return;
 
 check(await banco.rpc('solicitar_barraca',{
 
