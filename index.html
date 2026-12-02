@@ -263,11 +263,11 @@ stroke="#ffffff" stroke-width="4" fill="none" stroke-linecap="round"/>
 
 <div class="card" id="login">
 <h2>Bem-vindo!</h2>
-<p>Entre com sua conta de teste.</p>
+<p>Informe seu nome e celular para começar.</p>
 <form id="loginForm">
-<input id="email" type="email" placeholder="E-mail" required>
-<input id="password" type="password" placeholder="Senha" required>
-<button class="full" type="submit">Entrar</button>
+<input id="customerName" placeholder="Seu nome" autocomplete="name" required minlength="2" maxlength="80">
+<input id="customerPhone" type="tel" placeholder="Celular com DDD" autocomplete="tel-national" required maxlength="20">
+<button class="full" type="submit">Continuar</button>
 </form>
 </div>
 
@@ -299,22 +299,7 @@ stroke="#ffffff" stroke-width="4" fill="none" stroke-linecap="round"/>
 </div>
 </div>
 
-<div class="summaryGrid" id="sessionSummary" hidden>
 
-<div class="summaryBox">
-<small>Consumo total</small>
-<strong id="topConsumption">R$ 0,00</strong>
-</div>
-
-<button class="summaryButton" id="viewOrders">
-📋<br>Pedidos do guarda-sol
-</button>
-
-</div>
-
-<button class="secondary full" id="refresh">
-Atualizar situação
-</button>
 
 </div>
 
@@ -501,7 +486,7 @@ Não, continuar
 <div id="toast" role="status" hidden></div>
 
 <footer>
-É Nóis na Fita — Cliente versão 1.8.1 — Ambiente de testes
+É Nóis na Fita — Cliente versão 1.9 — Ambiente de testes
 </footer>
 
 <script>
@@ -1004,7 +989,6 @@ $('ordersCount').textContent='0 registros de pedidos';
 
 $('consumption').textContent=moeda(0);
 
-$('topConsumption').textContent=moeda(0);
 
 $('pending').textContent='Produtos pendentes: '+moeda(0);
 
@@ -1143,7 +1127,6 @@ i.quantidade-i.quantidade_entregue-i.quantidade_cancelada
 
 $('consumption').textContent=moeda(total);
 
-$('topConsumption').textContent=moeda(total);
 
 $('pending').textContent=
 'Produtos pendentes: '+moeda(pendente);
@@ -1354,8 +1337,8 @@ comanda=dados;
 show('sharing',!!comanda&&comanda.cliente_id===cliente.id&&comanda.status==='aberta');
 
 
-show('choose',!comanda&&!user?.is_anonymous&&!espera.length);
-show('guestWaiting',!comanda&&(!!user?.is_anonymous||espera.length>0));
+show('choose',!comanda&&!!cliente.telefone&&!espera.length);
+show('guestWaiting',!comanda&&(!cliente.telefone||espera.length>0));
 
 show('session',!!comanda);
 
@@ -1366,10 +1349,7 @@ show(
 !!comanda&&comanda.status!=='aguardando'
 );
 
-show(
-'sessionSummary',
-!!comanda&&comanda.status!=='aguardando'
-);
+
 
 renderCart();
 
@@ -1379,7 +1359,7 @@ if(!comanda){
 
 show('notice',true);
 
-const aviso=espera.length?'Aguardando autorização do responsável.':user?.is_anonymous?'Nenhum acesso ativo. Solicite um novo link ao responsável.':'Selecione seu guarda-sol para começar.';
+const aviso=espera.length?'Aguardando autorização do responsável.':!cliente.telefone?'Nenhum acesso ativo. Solicite um novo link ao responsável.':'Selecione seu guarda-sol para começar.';
 if(!espera.length)$('inviteWaiting').textContent=aviso;
 message(aviso);
 
@@ -1478,7 +1458,8 @@ show('account',!!user);
 
 if(!user){
 
-message(conviteURL?'Informe seu nome para solicitar acesso.':'Entre para começar.');
+message(conviteURL?'Informe seu nome para solicitar acesso.':'Informe seu nome e celular para começar.');
+show('notice',false);
 
 return;
 
@@ -1508,13 +1489,15 @@ return;
 }
 
 cliente=check(await banco.from('clientes')
-.select('id,nome')
+.select('id,nome,telefone')
 .eq('auth_id',user.id)
 .maybeSingle());
 
 if(!cliente){
 
-message(user.is_anonymous?'Abra o link recebido pelo WhatsApp para solicitar acesso.':'Cadastro de cliente não localizado.');
+show('login',!conviteURL&&!!user.is_anonymous);
+message(conviteURL?'Informe seu nome para solicitar acesso.':'Informe seu nome e celular para começar.');
+show('notice',false);
 
 return;
 
@@ -1545,7 +1528,7 @@ $('barraca').append(op);
 
 show('customer',true);
 await atualizar();
-if(conviteURL&&comanda){limparConvite();show('guestEntry',false);message('Você já está em um guarda-sol.');show('notice',true);}else if(conviteURL&&!user.is_anonymous){const res=check(await banco.rpc('entrar_com_convite',{p_convite:conviteURL}));if(!res.ok)throw new Error(res.mensagem);limparConvite();await atualizar();}
+if(conviteURL&&comanda){limparConvite();show('guestEntry',false);message('Você já está em um guarda-sol.');show('notice',true);}else if(conviteURL&&cliente.telefone){const res=check(await banco.rpc('entrar_com_convite',{p_convite:conviteURL}));if(!res.ok)throw new Error(res.mensagem);limparConvite();show('guestEntry',false);await atualizar();}
 
 }
 
@@ -1557,15 +1540,17 @@ e.preventDefault();
 
 action(async()=>{
 
-check(await banco.auth.signInWithPassword({
-
-email:$('email').value.trim(),
-
-password:$('password').value
-
-}));
-
-$('password').value='';
+const nome=$('customerName').value.trim();
+const telefone=$('customerPhone').value.replace(/\D/g,'');
+if(nome.length<2||nome.length>80)throw new Error('Informe um nome válido.');
+if(telefone.length!==11)throw new Error('Informe o celular com DDD (11 dígitos).');
+let sess=check(await banco.auth.getSession()).session;
+if(!sess)sess=check(await banco.auth.signInAnonymously()).session;
+if(!sess?.user?.is_anonymous)throw new Error('Saia da sessão atual antes de cadastrar.');
+const existente=check(await banco.from('clientes').select('id,telefone').eq('auth_id',sess.user.id).maybeSingle());
+if(!existente)check(await banco.rpc('cadastrar_cliente',{p_nome:nome,p_telefone:telefone}));
+else if(!existente.telefone)throw new Error('Esta sessão é de convidado. Saia antes de cadastrar.');
+$('customerName').value='';$('customerPhone').value='';
 
 await iniciar();
 
@@ -1578,6 +1563,7 @@ await iniciar();
 $('logout').onclick=()=>{
 
 if(busy)return;
+if(user?.is_anonymous&&comanda){toast('Finalize o atendimento antes de sair desta sessão.');return;}
 
 $('logoutError').textContent='';
 
@@ -1656,7 +1642,7 @@ $('confirmLogout').textContent='Sim, sair';
 /* SOLICITAR BARRACA */
 
 $('request').onclick=()=>action(async()=>{
-if(user?.is_anonymous||comanda||$('request').disabled)return;
+if(!cliente?.telefone||comanda||$('request').disabled)return;
 
 check(await banco.rpc('solicitar_barraca',{
 
@@ -1791,19 +1777,7 @@ renderCart();
 
 /* ACESSO RAPIDO AOS PEDIDOS */
 
-$('viewOrders').onclick=()=>{
 
-$('ordersAccordion').open=true;
-
-$('orders').scrollIntoView({
-
-behavior:'smooth',
-
-block:'start'
-
-});
-
-};
 
 /* SOLICITAR FECHAMENTO */
 
@@ -1913,7 +1887,7 @@ renderCart();
 
 /* BUSCA E ATUALIZACAO AUTOMATICA */
 
-$('refresh').onclick=()=>action(atualizar);
+
 
 $('search').oninput=renderMenu;
 
