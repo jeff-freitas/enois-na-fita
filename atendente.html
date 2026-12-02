@@ -181,22 +181,21 @@ main{padding:10px}
 <summary>
 <span class="sectionIcon">⛱️</span>
 <span class="sectionText">
-<span class="sectionTitle">Controle das barracas</span>
+<span class="sectionTitle">Mapa dos guarda-sóis</span>
 <span class="sectionCount" id="countBarracas">Carregando...</span>
 </span>
-<span class="newBadge" id="badgeBarracas" hidden>🔔 NOVO</span>
 <span class="chevron">⌄</span>
 </summary>
 
 <div class="sectionBody">
 <div class="row">
-<strong>Situação das barracas</strong>
+<strong>Situação dos guarda-sóis</strong>
 <button class="secondary" id="refresh">Atualizar</button>
 </div>
 <div class="stats">
 <div>Livres<strong id="free">0</strong></div>
 <div>Aguardando<strong id="waiting">0</strong></div>
-<div>Ocupadas<strong id="occupied">0</strong></div>
+<div>Ocupados<strong id="occupied">0</strong></div>
 <div>Fechamento<strong id="closing">0</strong></div>
 </div>
 <div class="grid" id="barracas"></div>
@@ -205,9 +204,9 @@ main{padding:10px}
 
 <details class="accordion" id="sectionRequests">
 <summary>
-<span class="sectionIcon">👤</span>
+<span class="sectionIcon">👤✓</span>
 <span class="sectionText">
-<span class="sectionTitle">Solicitações de abertura</span>
+<span class="sectionTitle">Solicitações de acesso</span>
 <span class="sectionCount" id="countRequests">0 solicitações</span>
 </span>
 <span class="newBadge" id="badgeRequests" hidden>🔔 NOVO</span>
@@ -231,7 +230,7 @@ main{padding:10px}
 
 <details class="accordion" id="sectionPreparing">
 <summary>
-<span class="sectionIcon">🍽️</span>
+<span class="sectionIcon">🍳</span>
 <span class="sectionText">
 <span class="sectionTitle">Em preparação</span>
 <span class="sectionCount" id="countPreparing">0 itens em preparação</span>
@@ -243,25 +242,25 @@ main{padding:10px}
 </details>
 
 <details class="accordion" id="sectionCash">
-<summary><span class="sectionIcon">💳</span><span class="sectionText"><span class="sectionTitle">Caixa</span><span class="sectionCount" id="countCash">0 fechamentos</span></span><span class="newBadge" id="badgeCash" hidden>🔔 NOVO</span><span class="chevron">⌄</span></summary>
+<summary><span class="sectionIcon">👛</span><span class="sectionText"><span class="sectionTitle">Caixa</span><span class="sectionCount" id="countCash">0 fechamentos</span></span><span class="newBadge" id="badgeCash" hidden>🔔 NOVO</span><span class="chevron">⌄</span></summary>
 <div class="sectionBody" id="cash"></div>
 </details>
-<details class="accordion" id="sectionFinance">
-<summary><span class="sectionIcon">💰</span><span class="sectionText"><span class="sectionTitle">Financeiro</span><span class="sectionCount" id="finStatus">🔒 Acesso restrito</span></span><span class="chevron">⌄</span></summary>
-<div class="sectionBody"><div id="finLocked"><p>Área exclusiva do proprietário.</p><button class="full" id="finOpen">🔒 Acessar financeiro</button></div>
-<div id="finPanel" hidden><div class="row"><strong>Resumo financeiro</strong><button class="secondary" id="finLock">🔒 Bloquear</button></div><label for="finPeriod">Período</label><select id="finPeriod" style="width:100%;padding:12px;font:inherit;margin:10px 0"><option value="atual">Movimento atual</option><option value="hoje">Hoje</option><option value="ontem">Ontem</option><option value="semana">Semana</option><option value="mes">Mês</option></select><p id="finError" role="alert"></p><div id="finValues"></div><button class="full secondary" id="finRefresh">Atualizar valores</button><button class="full danger" id="movClose" disabled>Fechar caixa</button><button class="full secondary" id="movHistory">Histórico de fechamentos</button><div id="movHistoryList"></div></div></div></details>
+
 <details class="accordion" id="sectionHistory">
 <summary>
 <span class="sectionIcon">🕘</span>
 <span class="sectionText">
-<span class="sectionTitle">Histórico de atendimento</span>
+<span class="sectionTitle">Histórico de atendimentos</span>
 <span class="sectionCount" id="countHistory">0 registros</span>
 </span>
-<span class="newBadge" id="badgeHistory" hidden>🔔 NOVO</span>
 <span class="chevron">⌄</span>
 </summary>
 <div class="sectionBody" id="history"></div>
 </details>
+<details class="accordion" id="sectionFinance">
+<summary><span class="sectionIcon">📊</span><span class="sectionText"><span class="sectionTitle">Financeiro</span><span class="sectionCount" id="finStatus">🔒 Acesso restrito</span></span><span class="chevron">⌄</span></summary>
+<div class="sectionBody"><div id="finLocked"><p>Área exclusiva do proprietário.</p><button class="full" id="finOpen">🔒 Acessar financeiro</button></div>
+<div id="finPanel" hidden><div class="row"><strong>Resumo financeiro</strong><button class="secondary" id="finLock">🔒 Bloquear</button></div><label for="finPeriod">Período</label><select id="finPeriod" style="width:100%;padding:12px;font:inherit;margin:10px 0"><option value="atual">Movimento atual</option><option value="hoje">Hoje</option><option value="ontem">Ontem</option><option value="semana">Semana</option><option value="mes">Mês</option></select><p id="finError" role="alert"></p><div id="finValues"></div><button class="full secondary" id="finRefresh">Atualizar valores</button><button class="full danger" id="movClose" disabled>Fechar caixa</button><button class="full secondary" id="movHistory">Histórico de fechamentos</button><div id="movHistoryList"></div></div></div></details>
 
 </div>
 
@@ -329,7 +328,7 @@ main{padding:10px}
 </dialog>
 <dialog id="finDialog"><h2>🔒 Acesso ao Financeiro</h2><form id="finForm"><label for="finPin">Senha do proprietário (4 dígitos)</label><input id="finPin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required><p id="finLoginError" role="alert"></p><button class="full" id="finSubmit" type="submit">Acessar financeiro</button><button class="full secondary" id="finCancel" type="button">Voltar</button></form></dialog>
 <footer>
-É Nóis na Fita — Atendente versão 1.7 — Ambiente de testes
+É Nóis na Fita — Atendente versão 1.8 — Ambiente de testes
 </footer>
 
 <script>
@@ -363,12 +362,10 @@ const refusalReasons=[
 ];
 
 const sections={
-barracas:{element:'sectionBarracas',badge:'badgeBarracas'},
 requests:{element:'sectionRequests',badge:'badgeRequests'},
 orders:{element:'sectionOrders',badge:'badgeOrders'},
 preparing:{element:'sectionPreparing',badge:'badgePreparing'},
-cash:{element:'sectionCash',badge:'badgeCash'},
-history:{element:'sectionHistory',badge:'badgeHistory'}
+cash:{element:'sectionCash',badge:'badgeCash'}
 };
 
 const snapshots={};
@@ -410,9 +407,7 @@ changed=true;
 break;
 }
 }
-if(key==='barracas'&&previous.size!==current.size){
-changed=true;
-}
+
 }
 
 snapshots[key]=current;
@@ -475,7 +470,7 @@ quantidade:i.quantidade
 refusalReason='';
 
 $('refusalTitle').textContent=
-'Barraca '+numero+' — '+i.nome_produto;
+'Guarda-sol '+numero+' — '+i.nome_produto;
 
 $('refusalQuantity').textContent=
 'Quantidade: '+i.quantidade+' unidade(s)';
@@ -615,13 +610,14 @@ nome:i.nome_produto,
 quantidade,
 entregue,
 cancelado,
-restante
+restante,
+status:i.status
 };
 
 partialSelected.clear();
 
 $('partialTitle').textContent=
-'Barraca '+numero+' — '+i.nome_produto;
+'Guarda-sol '+numero+' — '+i.nome_produto;
 
 $('partialError').textContent='';
 
@@ -752,7 +748,7 @@ await banco.from('itens_pedido')
 );
 
 if(
-!['preparando','parcial'].includes(atual.status)||
+atual.status!==partialItem.status||
 Number(atual.quantidade)!==partialItem.quantidade||
 Number(atual.quantidade_entregue)!==partialItem.entregue||
 Number(atual.quantidade_cancelada)!==partialItem.cancelado
@@ -796,6 +792,7 @@ async function iniciar(){
 epoch++;
 funcionario=null;
 resetNotifications();
+for(const aba of abasPrincipais)aba.open=false;
 show('panel',false);
 
 const sessao=check(await banco.auth.getSession());
@@ -859,14 +856,14 @@ function renderCash(comandas,pedidos,numeros){
  for(const c of fila){
  const a=conta(c,pedidos),numero=numeros.get(c.barraca_id);
  const linha=node('div',undefined,'item');
- linha.append(node('h3','Barraca '+numero),node('p','Total a receber: '+moeda(a.total)),node('p',a.pendentes?'⚠ '+a.pendentes+' unidade(s) pendente(s)':'✓ Pronta para pagamento'),button('Conferir conta',()=>openCash(c,numero,a),'secondary'));
+ linha.append(node('h3','Guarda-sol '+numero),node('p','Total a receber: '+moeda(a.total)),node('p',a.pendentes?'⚠ '+a.pendentes+' unidade(s) pendente(s)':'✓ Pronta para pagamento'),button('Conferir conta',()=>openCash(c,numero,a),'secondary'));
  $('cash').append(linha);
  }
 }
 function openCash(c,numero,a){
  if(busy||cashSaving)return;
  cashCurrent={id:c.id,numero,total:a.total,pendentes:a.pendentes};
- $('cashTitle').textContent='Caixa — Barraca '+numero;
+ $('cashTitle').textContent='Caixa — Guarda-sol '+numero;
  $('cashDetails').replaceChildren();
  const entregues=a.itens.filter(i=>Number(i.quantidade_entregue)>0);
  for(const i of entregues){
@@ -889,7 +886,7 @@ $('cashConfirm').onclick=async()=>{
  if(busy||cashSaving||!cashCurrent||cashCurrent.pendentes)return;
  const forma=$('cashForm').value;
  if(!['pix','credito','debito','dinheiro'].includes(forma))return;
- if(!confirm('Confirma que recebeu '+moeda(cashCurrent.total)+' da barraca '+cashCurrent.numero+'?'))return;
+ if(!confirm('Confirma que recebeu '+moeda(cashCurrent.total)+' da guarda-sol '+cashCurrent.numero+'?'))return;
  busy=true;cashSaving=true;
  $('cashConfirm').disabled=true;$('cashCancel').disabled=true;$('cashForm').disabled=true;
  $('cashError').textContent='';
@@ -901,7 +898,7 @@ $('cashConfirm').onclick=async()=>{
  if(c.status!=='fechamento'||a.pendentes||a.total!==cashCurrent.total)throw new Error('Conta alterada. Volte e confira novamente.');
  const total=check(await banco.rpc('confirmar_pagamento',{p_comanda:c.id,p_forma:forma}));
  $('cashDialog').close();cashCurrent=null;
- try{await atualizar();message('✓ Pagamento de '+moeda(total)+' registrado. Barraca liberada.');}catch(e){message('Pagamento registrado. Atualize o painel: '+e.message);}
+ try{await atualizar();message('✓ Pagamento de '+moeda(total)+' registrado. Guarda-sol liberada.');}catch(e){message('Pagamento registrado. Atualize o painel: '+e.message);}
  }catch(e){$('cashError').textContent=e.message;}
  finally{busy=false;cashSaving=false;$('cashCancel').disabled=false;$('cashForm').disabled=false;$('cashForm').onchange();}
 };
@@ -939,7 +936,7 @@ $('requests').replaceChildren();
 
 let livres=0,aguardando=0,ocupadas=0,fechamento=0;
 
-const barracasSnapshot=[];
+
 const requestsSnapshot=[];
 
 for(const b of barracas){
@@ -947,19 +944,16 @@ for(const b of barracas){
 const c=mapa.get(b.id);
 const status=c?.status||'livre';
 
-barracasSnapshot.push([
-b.id,
-status+'|'+(c?.id||'')
-]);
+
 
 const labels={
 livre:'✓ Livre',
 aguardando:'◷ Aguardando',
-aberta:'● Ocupada',
+aberta:'● Ocupado',
 fechamento:'$ Fechamento'
 };
 
-const box=node('div',undefined,'barraca '+status);
+const box=node('div',undefined,'guarda-sol '+status);
 
 box.append(
 node('strong',String(b.numero).padStart(2,'0')),
@@ -980,14 +974,14 @@ requestsSnapshot.push([c.id,status]);
 const linha=node('div',undefined,'item');
 
 linha.append(
-node('h3','Barraca '+b.numero),
+node('h3','Guarda-sol '+b.numero),
 node('p','Cliente aguardando autorização.')
 );
 
 linha.append(
 button('✓ Autorizar',()=>action(async()=>{
 
-if(!confirm('Confirma a presença do cliente na barraca '+b.numero+'?'))return;
+if(!confirm('Confirma a presença do cliente na guarda-sol '+b.numero+'?'))return;
 
 await rpc('liberar_barraca',{
 p_comanda:c.id,
@@ -1019,14 +1013,14 @@ $('closing').textContent=fechamento;
 
 $('countBarracas').textContent=
 livres+' livres · '+
-ocupadas+' ocupadas · '+
+ocupadas+' ocupados · '+
 aguardando+' aguardando · '+
 fechamento+' fechamento';
 
 $('countRequests').textContent=
 aguardando+' aguardando autorização';
 
-updateNotification('barracas',barracasSnapshot);
+
 updateNotification('requests',requestsSnapshot,true);
 
 if(!aguardando){
@@ -1038,7 +1032,7 @@ let pedidos=[];
 if(comandas.length){
 
 pedidos=check(await banco.from('pedidos')
-.select('id,comanda_id,criado_em,itens_pedido(*)')
+.select('id,comanda_id,cliente_id,criado_em,itens_pedido(*)')
 .in('comanda_id',comandas.map(c=>c.id))
 .order('criado_em',{ascending:true}));
 
@@ -1046,6 +1040,15 @@ pedidos=check(await banco.from('pedidos')
 
 if(atual!==epoch)return;
 
+const categorias=check(await banco.from('categorias').select('id,nome').eq('estabelecimento_id',est.id));
+const produtos=categorias.length?check(await banco.from('produtos').select('id,categoria_id').in('categoria_id',categorias.map(c=>c.id))):[];
+const nomesCategorias=new Map(categorias.map(c=>[c.id,c.nome]));
+const diretos=new Set(produtos.filter(p=>['cervejas','bebidas sem alcool'].includes(String(nomesCategorias.get(p.categoria_id)||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase())).map(p=>p.id));
+const autores=new Map();
+await Promise.all([...new Set(pedidos.map(p=>p.comanda_id))].map(async id=>{
+ const res=await banco.rpc('participantes_comanda',{p_comanda:id});
+ if(!res.error)autores.set(id,new Map((res.data||[]).map(p=>[p.cliente_id,p])));
+}));
 renderCash(comandas,pedidos,numeros);
 $('newOrders').replaceChildren();
 $('preparing').replaceChildren();
@@ -1060,7 +1063,7 @@ let totalHistorico=0;
 
 const ordersSnapshot=[];
 const preparingSnapshot=[];
-const historySnapshot=[];
+
 
 for(const pedido of pedidos){
 
@@ -1070,7 +1073,8 @@ const numero=numeros.get(c?.barraca_id);
 for(const i of pedido.itens_pedido||[]){
 
 const linha=node('div',undefined,'item');
-
+const direto=diretos.has(i.produto_id);
+const autor=autores.get(pedido.comanda_id)?.get(pedido.cliente_id);
 const assinatura=JSON.stringify([
 i.status,
 i.quantidade,
@@ -1081,8 +1085,9 @@ i.observacao
 ]);
 
 linha.append(
-node('h3','Barraca '+numero+' — '+i.nome_produto),
+node('h3','Guarda-sol '+numero+' — '+i.nome_produto),
 node('p','Quantidade: '+i.quantidade+' | '+moeda(i.preco_unitario)+' / un.'),
+node('p','Pedido por: '+(autor?autor.nome+' — '+(autor.perfil==='responsavel'?'Responsável':'Convidado'):'Autor não identificado')),
 node('small',new Date(pedido.criado_em).toLocaleString('pt-BR'))
 );
 
@@ -1090,7 +1095,7 @@ if(i.observacao){
 linha.append(node('p','Observação: '+i.observacao));
 }
 
-if(i.status==='pendente'){
+if(i.status==='pendente'||(direto&&i.status==='parcial')){
 
 totalNovos++;
 
@@ -1098,23 +1103,20 @@ ordersSnapshot.push([i.id,assinatura]);
 
 const controles=node('div');
 
-controles.append(
-
-button('✓ Aceitar',()=>action(async()=>{
-
-await rpc('responder_item',{
-p_item:i.id,
-p_aceitar:true,
-p_motivo:null
-});
-
-})),
-
-button('✕ Recusar',()=>{
-openRefusal(i,numero);
-},'danger')
-
-);
+const restante=i.quantidade-i.quantidade_entregue-i.quantidade_cancelada;
+if(direto){
+ linha.append(node('p','Entregue: '+i.quantidade_entregue+' | Falta entregar: '+restante));
+ controles.append(button('✓ Entregue',()=>action(async()=>{
+  if(!confirm('Confirmar entrega de '+restante+' unidade(s)?'))return;
+  await rpc('entregar_item',{p_item:i.id,p_quantidade:restante});
+ })));
+ if(restante>1)controles.append(button('Entrega parcial',()=>openPartial(i,numero),'secondary'));
+}else{
+ controles.append(button('✓ Aceitar',()=>action(async()=>{
+  await rpc('responder_item',{p_item:i.id,p_aceitar:true,p_motivo:null});
+ })));
+}
+if(i.status==='pendente')controles.append(button('✕ Recusar',()=>openRefusal(i,numero),'danger'));
 
 linha.append(controles);
 $('newOrders').append(linha);
@@ -1139,7 +1141,7 @@ if(restante>0){
 
 linha.append(
 
-button('✓ Entregar restante',()=>action(async()=>{
+button('✓ Entregue',()=>action(async()=>{
 
 if(!confirm('Confirmar entrega de '+restante+' unidade(s)?'))return;
 
@@ -1163,7 +1165,7 @@ $('preparing').append(linha);
 
 totalHistorico++;
 
-historySnapshot.push([i.id,assinatura]);
+
 
 const labels={
 entregue:'✓ Entregue',
@@ -1199,7 +1201,7 @@ totalHistorico+' registros de atendimento';
 
 updateNotification('orders',ordersSnapshot,true);
 updateNotification('preparing',preparingSnapshot,true);
-updateNotification('history',historySnapshot);
+
 
 for(const id of ['newOrders','preparing','history']){
 if(!$(id).children.length){
@@ -1375,7 +1377,7 @@ $('movOpen').onclick=()=>action(async()=>{
 });
 $('movClose').onclick=()=>action(async()=>{
  if(!finToken||movState!=='aberto'||movWorking)return;
- if(!confirm('Fechar o caixa? Todas as barracas precisam estar livres. O histórico será preservado.'))return;
+ if(!confirm('Fechar o caixa? Todos os guarda-sóis precisam estar livres. O histórico será preservado.'))return;
  if(!finToken)return;
  movWorking=true;$('movClose').disabled=true;
  const token=finToken,generation=finGeneration;
