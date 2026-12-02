@@ -329,7 +329,7 @@ main{padding:10px}
 </dialog>
 <dialog id="finDialog"><h2>🔒 Acesso ao Financeiro</h2><form id="finForm"><label for="finPin">Senha do proprietário (4 dígitos)</label><input id="finPin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required><p id="finLoginError" role="alert"></p><button class="full" id="finSubmit" type="submit">Acessar financeiro</button><button class="full secondary" id="finCancel" type="button">Voltar</button></form></dialog>
 <footer>
-É Nóis na Fita — Atendente versão 1.6 — Ambiente de testes
+É Nóis na Fita — Atendente versão 1.7 — Ambiente de testes
 </footer>
 
 <script>
@@ -1404,6 +1404,42 @@ $('movHistory').onclick=async()=>{
  }catch(e){if(generation===finGeneration)$('finError').textContent=e.message;}
  finally{$('movHistory').disabled=false;}
 };
+/* ABAS EXCLUSIVAS E INATIVIDADE */
+const abasPrincipais=Array.from(document.querySelectorAll('#panel > details.accordion'));
+let abaTimer=null;
+const tempoAba=60000;
+function operacaoEmCurso(){
+ return busy||finLoading||finSigning||movWorking||$('movHistory').disabled||!!document.querySelector('dialog[open]');
+}
+function fecharAba(aba){
+ aba.open=false;
+ if(aba.id==='sectionFinance'&&finToken)finClose();
+}
+function reiniciarTempoAba(){
+ clearTimeout(abaTimer);
+ if(!abasPrincipais.some(a=>a.open))return;
+ abaTimer=setTimeout(()=>{
+  if(operacaoEmCurso()){reiniciarTempoAba();return;}
+  abasPrincipais.filter(a=>a.open).forEach(fecharAba);
+ },tempoAba);
+}
+for(const aba of abasPrincipais){
+ aba.querySelector('summary').addEventListener('click',e=>{
+  e.preventDefault();
+  if(operacaoEmCurso())return;
+  const abrir=!aba.open;
+  abasPrincipais.filter(a=>a.open).forEach(fecharAba);
+  if(abrir)aba.open=true;
+  reiniciarTempoAba();
+ });
+}
+for(const evento of ['pointerdown','pointermove','keydown','input','change','scroll','wheel','touchstart']){
+ document.addEventListener(evento,e=>{if(e.isTrusted)reiniciarTempoAba();},{capture:true,passive:true});
+}
+for(const janela of document.querySelectorAll('dialog')){
+ janela.addEventListener('close',reiniciarTempoAba);
+}
+
 action(iniciar);
 
 </script>
